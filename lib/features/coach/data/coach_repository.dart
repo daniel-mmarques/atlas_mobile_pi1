@@ -26,6 +26,9 @@ abstract class CoachRepository {
 
   Future<int> countFinishedWorkouts(String userId);
 
+  /// Contagens em paralelo para a lista de alunos (evita N FutureBuilders).
+  Future<Map<String, int>> countFinishedWorkoutsForUsers(List<String> userIds);
+
   Future<void> assignWorkoutToStudent({
     required String coachId,
     required String studentId,
@@ -168,6 +171,17 @@ class CoachRepositoryImpl implements CoachRepository {
   Future<int> countFinishedWorkouts(String userId) async {
     final result = await _dc.countUserWorkouts(userId: userId).execute();
     return result.data.workouts.where((w) => w.finishedAt != null).length;
+  }
+
+  @override
+  Future<Map<String, int>> countFinishedWorkoutsForUsers(
+    List<String> userIds,
+  ) async {
+    if (userIds.isEmpty) return const {};
+    final entries = await Future.wait(
+      userIds.map((id) async => MapEntry(id, await countFinishedWorkouts(id))),
+    );
+    return Map<String, int>.fromEntries(entries);
   }
 
   @override

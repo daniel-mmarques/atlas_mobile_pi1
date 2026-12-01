@@ -123,10 +123,8 @@ ref.subscribe(...);
 #### Required Arguments
 ```dart
 String q = ...;
-String end = ...;
 AtlasConnector.instance.searchUsersByUsername(
   q: q,
-  end: end,
 ).execute();
 ```
 
@@ -150,7 +148,6 @@ class QueryResult<Data, Variables> extends OperationResult<Data, Variables> {
 
 final result = await AtlasConnector.instance.searchUsersByUsername(
   q: q,
-  end: end,
 );
 SearchUsersByUsernameData data = result.data;
 final ref = result.ref;
@@ -161,11 +158,9 @@ Each builder returns an `execute` function, which is a helper function that crea
 An example of how to use the `Ref` object is shown below:
 ```dart
 String q = ...;
-String end = ...;
 
 final ref = AtlasConnector.instance.searchUsersByUsername(
   q: q,
-  end: end,
 ).ref();
 ref.execute();
 
@@ -177,10 +172,8 @@ ref.subscribe(...);
 #### Required Arguments
 ```dart
 String q = ...;
-String end = ...;
 AtlasConnector.instance.searchUsersByName(
   q: q,
-  end: end,
 ).execute();
 ```
 
@@ -204,7 +197,6 @@ class QueryResult<Data, Variables> extends OperationResult<Data, Variables> {
 
 final result = await AtlasConnector.instance.searchUsersByName(
   q: q,
-  end: end,
 );
 SearchUsersByNameData data = result.data;
 final ref = result.ref;
@@ -215,11 +207,9 @@ Each builder returns an `execute` function, which is a helper function that crea
 An example of how to use the `Ref` object is shown below:
 ```dart
 String q = ...;
-String end = ...;
 
 final ref = AtlasConnector.instance.searchUsersByName(
   q: q,
-  end: end,
 ).ref();
 ref.execute();
 
@@ -493,8 +483,10 @@ ref.subscribe(...);
 ### ListPublicPosts
 #### Required Arguments
 ```dart
-// No required arguments
-AtlasConnector.instance.listPublicPosts().execute();
+String viewerId = ...;
+AtlasConnector.instance.listPublicPosts(
+  viewerId: viewerId,
+).execute();
 ```
 
 #### Optional Arguments
@@ -511,7 +503,9 @@ class ListPublicPostsVariablesBuilder {
 
   ...
 }
-AtlasConnector.instance.listPublicPosts()
+AtlasConnector.instance.listPublicPosts(
+  viewerId: viewerId,
+)
 .limit(limit)
 .execute();
 ```
@@ -532,7 +526,9 @@ class QueryResult<Data, Variables> extends OperationResult<Data, Variables> {
   QueryResult(super.dataConnect, super.data, super.ref);
 }
 
-final result = await AtlasConnector.instance.listPublicPosts();
+final result = await AtlasConnector.instance.listPublicPosts(
+  viewerId: viewerId,
+);
 ListPublicPostsData data = result.data;
 final ref = result.ref;
 ```
@@ -541,7 +537,11 @@ final ref = result.ref;
 Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
 An example of how to use the `Ref` object is shown below:
 ```dart
-final ref = AtlasConnector.instance.listPublicPosts().ref();
+String viewerId = ...;
+
+final ref = AtlasConnector.instance.listPublicPosts(
+  viewerId: viewerId,
+).ref();
 ref.execute();
 
 ref.subscribe(...);
@@ -608,6 +608,177 @@ String userId = ...;
 
 final ref = AtlasConnector.instance.listUserPosts(
   userId: userId,
+).ref();
+ref.execute();
+
+ref.subscribe(...);
+```
+
+
+### ListPostsByAuthors
+#### Required Arguments
+```dart
+String userIds = ...;
+String viewerId = ...;
+AtlasConnector.instance.listPostsByAuthors(
+  userIds: userIds,
+  viewerId: viewerId,
+).execute();
+```
+
+#### Optional Arguments
+We return a builder for each query. For ListPostsByAuthors, we created `ListPostsByAuthorsBuilder`. For queries and mutations with optional parameters, we return a builder class.
+The builder pattern allows Data Connect to distinguish between fields that haven't been set and fields that have been set to null. A field can be set by calling its respective setter method like below:
+```dart
+class ListPostsByAuthorsVariablesBuilder {
+  ...
+   ListPostsByAuthorsVariablesBuilder limit(int? t) {
+   _limit.value = t;
+   return this;
+  }
+
+  ...
+}
+AtlasConnector.instance.listPostsByAuthors(
+  userIds: userIds,
+  viewerId: viewerId,
+)
+.limit(limit)
+.execute();
+```
+
+#### Return Type
+`execute()` returns a `QueryResult<ListPostsByAuthorsData, ListPostsByAuthorsVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+/// Result of a query request. Created to hold extra variables in the future.
+class QueryResult<Data, Variables> extends OperationResult<Data, Variables> {
+  QueryResult(super.dataConnect, super.data, super.ref);
+}
+
+final result = await AtlasConnector.instance.listPostsByAuthors(
+  userIds: userIds,
+  viewerId: viewerId,
+);
+ListPostsByAuthorsData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String userIds = ...;
+String viewerId = ...;
+
+final ref = AtlasConnector.instance.listPostsByAuthors(
+  userIds: userIds,
+  viewerId: viewerId,
+).ref();
+ref.execute();
+
+ref.subscribe(...);
+```
+
+
+### ListPostComments
+#### Required Arguments
+```dart
+String postId = ...;
+AtlasConnector.instance.listPostComments(
+  postId: postId,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `QueryResult<ListPostCommentsData, ListPostCommentsVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+/// Result of a query request. Created to hold extra variables in the future.
+class QueryResult<Data, Variables> extends OperationResult<Data, Variables> {
+  QueryResult(super.dataConnect, super.data, super.ref);
+}
+
+final result = await AtlasConnector.instance.listPostComments(
+  postId: postId,
+);
+ListPostCommentsData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String postId = ...;
+
+final ref = AtlasConnector.instance.listPostComments(
+  postId: postId,
+).ref();
+ref.execute();
+
+ref.subscribe(...);
+```
+
+
+### ListFollowing
+#### Required Arguments
+```dart
+String followerId = ...;
+AtlasConnector.instance.listFollowing(
+  followerId: followerId,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `QueryResult<ListFollowingData, ListFollowingVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+/// Result of a query request. Created to hold extra variables in the future.
+class QueryResult<Data, Variables> extends OperationResult<Data, Variables> {
+  QueryResult(super.dataConnect, super.data, super.ref);
+}
+
+final result = await AtlasConnector.instance.listFollowing(
+  followerId: followerId,
+);
+ListFollowingData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String followerId = ...;
+
+final ref = AtlasConnector.instance.listFollowing(
+  followerId: followerId,
 ).ref();
 ref.execute();
 
@@ -766,10 +937,8 @@ ref.subscribe(...);
 #### Required Arguments
 ```dart
 String q = ...;
-String end = ...;
 AtlasConnector.instance.searchCommunities(
   q: q,
-  end: end,
 ).execute();
 ```
 
@@ -793,7 +962,6 @@ class QueryResult<Data, Variables> extends OperationResult<Data, Variables> {
 
 final result = await AtlasConnector.instance.searchCommunities(
   q: q,
-  end: end,
 );
 SearchCommunitiesData data = result.data;
 final ref = result.ref;
@@ -804,11 +972,9 @@ Each builder returns an `execute` function, which is a helper function that crea
 An example of how to use the `Ref` object is shown below:
 ```dart
 String q = ...;
-String end = ...;
 
 final ref = AtlasConnector.instance.searchCommunities(
   q: q,
-  end: end,
 ).ref();
 ref.execute();
 
@@ -2104,12 +2270,18 @@ ref.execute();
 ```dart
 String userId = ...;
 String caption = ...;
+String workoutName = ...;
+String imageUrls = ...;
 int volume = ...;
+int durationSeconds = ...;
 bool isPublic = ...;
 AtlasConnector.instance.createPost(
   userId: userId,
   caption: caption,
+  workoutName: workoutName,
+  imageUrls: imageUrls,
   volume: volume,
+  durationSeconds: durationSeconds,
   isPublic: isPublic,
 ).execute();
 ```
@@ -2130,7 +2302,10 @@ class OperationResult<Data, Variables> {
 final result = await AtlasConnector.instance.createPost(
   userId: userId,
   caption: caption,
+  workoutName: workoutName,
+  imageUrls: imageUrls,
   volume: volume,
+  durationSeconds: durationSeconds,
   isPublic: isPublic,
 );
 CreatePostData data = result.data;
@@ -2143,14 +2318,354 @@ An example of how to use the `Ref` object is shown below:
 ```dart
 String userId = ...;
 String caption = ...;
+String workoutName = ...;
+String imageUrls = ...;
 int volume = ...;
+int durationSeconds = ...;
 bool isPublic = ...;
 
 final ref = AtlasConnector.instance.createPost(
   userId: userId,
   caption: caption,
+  workoutName: workoutName,
+  imageUrls: imageUrls,
   volume: volume,
+  durationSeconds: durationSeconds,
   isPublic: isPublic,
+).ref();
+ref.execute();
+```
+
+
+### InsertPostLike
+#### Required Arguments
+```dart
+String postId = ...;
+String userId = ...;
+AtlasConnector.instance.insertPostLike(
+  postId: postId,
+  userId: userId,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `OperationResult<InsertPostLikeData, InsertPostLikeVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+final result = await AtlasConnector.instance.insertPostLike(
+  postId: postId,
+  userId: userId,
+);
+InsertPostLikeData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String postId = ...;
+String userId = ...;
+
+final ref = AtlasConnector.instance.insertPostLike(
+  postId: postId,
+  userId: userId,
+).ref();
+ref.execute();
+```
+
+
+### DeletePostLike
+#### Required Arguments
+```dart
+String postId = ...;
+String userId = ...;
+AtlasConnector.instance.deletePostLike(
+  postId: postId,
+  userId: userId,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `OperationResult<DeletePostLikeData, DeletePostLikeVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+final result = await AtlasConnector.instance.deletePostLike(
+  postId: postId,
+  userId: userId,
+);
+DeletePostLikeData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String postId = ...;
+String userId = ...;
+
+final ref = AtlasConnector.instance.deletePostLike(
+  postId: postId,
+  userId: userId,
+).ref();
+ref.execute();
+```
+
+
+### SetPostLikeCount
+#### Required Arguments
+```dart
+String id = ...;
+int likes = ...;
+AtlasConnector.instance.setPostLikeCount(
+  id: id,
+  likes: likes,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `OperationResult<SetPostLikeCountData, SetPostLikeCountVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+final result = await AtlasConnector.instance.setPostLikeCount(
+  id: id,
+  likes: likes,
+);
+SetPostLikeCountData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String id = ...;
+int likes = ...;
+
+final ref = AtlasConnector.instance.setPostLikeCount(
+  id: id,
+  likes: likes,
+).ref();
+ref.execute();
+```
+
+
+### AddPostComment
+#### Required Arguments
+```dart
+String postId = ...;
+String userId = ...;
+String text = ...;
+AtlasConnector.instance.addPostComment(
+  postId: postId,
+  userId: userId,
+  text: text,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `OperationResult<AddPostCommentData, AddPostCommentVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+final result = await AtlasConnector.instance.addPostComment(
+  postId: postId,
+  userId: userId,
+  text: text,
+);
+AddPostCommentData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String postId = ...;
+String userId = ...;
+String text = ...;
+
+final ref = AtlasConnector.instance.addPostComment(
+  postId: postId,
+  userId: userId,
+  text: text,
+).ref();
+ref.execute();
+```
+
+
+### SetPostCommentCount
+#### Required Arguments
+```dart
+String id = ...;
+int comments = ...;
+AtlasConnector.instance.setPostCommentCount(
+  id: id,
+  comments: comments,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `OperationResult<SetPostCommentCountData, SetPostCommentCountVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+final result = await AtlasConnector.instance.setPostCommentCount(
+  id: id,
+  comments: comments,
+);
+SetPostCommentCountData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String id = ...;
+int comments = ...;
+
+final ref = AtlasConnector.instance.setPostCommentCount(
+  id: id,
+  comments: comments,
+).ref();
+ref.execute();
+```
+
+
+### FollowUser
+#### Required Arguments
+```dart
+String followerId = ...;
+String followingId = ...;
+AtlasConnector.instance.followUser(
+  followerId: followerId,
+  followingId: followingId,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `OperationResult<FollowUserData, FollowUserVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+final result = await AtlasConnector.instance.followUser(
+  followerId: followerId,
+  followingId: followingId,
+);
+FollowUserData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String followerId = ...;
+String followingId = ...;
+
+final ref = AtlasConnector.instance.followUser(
+  followerId: followerId,
+  followingId: followingId,
+).ref();
+ref.execute();
+```
+
+
+### UnfollowUser
+#### Required Arguments
+```dart
+String followerId = ...;
+String followingId = ...;
+AtlasConnector.instance.unfollowUser(
+  followerId: followerId,
+  followingId: followingId,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `OperationResult<UnfollowUserData, UnfollowUserVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+final result = await AtlasConnector.instance.unfollowUser(
+  followerId: followerId,
+  followingId: followingId,
+);
+UnfollowUserData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String followerId = ...;
+String followingId = ...;
+
+final ref = AtlasConnector.instance.unfollowUser(
+  followerId: followerId,
+  followingId: followingId,
 ).ref();
 ref.execute();
 ```

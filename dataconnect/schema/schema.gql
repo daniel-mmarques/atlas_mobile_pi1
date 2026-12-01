@@ -53,11 +53,34 @@ type Post @table {
   id: UUID! @default(expr: "uuidV4()")
   user: User!
   caption: String! @default(value: "")
+  workoutName: String! @default(value: "")
   imageUrl: String! @default(value: "")
+  imageUrls: [String!]
   likes: Int! @default(value: 0)
   comments: Int! @default(value: 0)
   volume: Int! @default(value: 0)
+  durationSeconds: Int! @default(value: 0)
   isPublic: Boolean! @default(value: true)
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+type PostLike @table(key: ["post", "user"]) {
+  post: Post!
+  user: User!
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+type PostComment @table {
+  id: UUID! @default(expr: "uuidV4()")
+  post: Post!
+  user: User!
+  text: String!
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+type Follow @table(key: ["follower", "following"]) {
+  follower: User!
+  following: User!
   createdAt: Timestamp! @default(expr: "request.time")
 }
 

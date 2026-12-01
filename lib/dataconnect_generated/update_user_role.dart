@@ -5,52 +5,41 @@ class UpdateUserRoleVariablesBuilder {
   String role;
 
   final FirebaseDataConnect _dataConnect;
-  UpdateUserRoleVariablesBuilder(
-    this._dataConnect, {
-    required this.id,
-    required this.role,
-  });
-  Deserializer<UpdateUserRoleData> dataDeserializer = (dynamic json) =>
-      UpdateUserRoleData.fromJson(jsonDecode(json));
-  Serializer<UpdateUserRoleVariables> varsSerializer =
-      (UpdateUserRoleVariables vars) => jsonEncode(vars.toJson());
-  Future<OperationResult<UpdateUserRoleData, UpdateUserRoleVariables>>
-  execute() {
+  UpdateUserRoleVariablesBuilder(this._dataConnect, {required  this.id,required  this.role,});
+  Deserializer<UpdateUserRoleData> dataDeserializer = (dynamic json)  => UpdateUserRoleData.fromJson(jsonDecode(json));
+  Serializer<UpdateUserRoleVariables> varsSerializer = (UpdateUserRoleVariables vars) => jsonEncode(vars.toJson());
+  Future<OperationResult<UpdateUserRoleData, UpdateUserRoleVariables>> execute() {
     return ref().execute();
   }
 
   MutationRef<UpdateUserRoleData, UpdateUserRoleVariables> ref() {
-    UpdateUserRoleVariables vars = UpdateUserRoleVariables(id: id, role: role);
-    return _dataConnect.mutation(
-      "UpdateUserRole",
-      dataDeserializer,
-      varsSerializer,
-      vars,
-    );
+    UpdateUserRoleVariables vars= UpdateUserRoleVariables(id: id,role: role,);
+    return _dataConnect.mutation("UpdateUserRole", dataDeserializer, varsSerializer, vars);
   }
 }
 
 @immutable
 class UpdateUserRoleUserUpdate {
   final String id;
-  UpdateUserRoleUserUpdate.fromJson(dynamic json)
-    : id = nativeFromJson<String>(json['id']);
+  UpdateUserRoleUserUpdate.fromJson(dynamic json):
+  
+  id = nativeFromJson<String>(json['id']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
-    final UpdateUserRoleUserUpdate otherTyped =
-        other as UpdateUserRoleUserUpdate;
+    final UpdateUserRoleUserUpdate otherTyped = other as UpdateUserRoleUserUpdate;
     return id == otherTyped.id;
+    
   }
-
   @override
   int get hashCode => id.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -58,31 +47,33 @@ class UpdateUserRoleUserUpdate {
     return json;
   }
 
-  const UpdateUserRoleUserUpdate({required this.id});
+  UpdateUserRoleUserUpdate({
+    required this.id,
+  });
 }
 
 @immutable
 class UpdateUserRoleData {
   final UpdateUserRoleUserUpdate? user_update;
-  UpdateUserRoleData.fromJson(dynamic json)
-    : user_update = json['user_update'] == null
-          ? null
-          : UpdateUserRoleUserUpdate.fromJson(json['user_update']);
+  UpdateUserRoleData.fromJson(dynamic json):
+  
+  user_update = json['user_update'] == null ? null : UpdateUserRoleUserUpdate.fromJson(json['user_update']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
     final UpdateUserRoleData otherTyped = other as UpdateUserRoleData;
     return user_update == otherTyped.user_update;
+    
   }
-
   @override
   int get hashCode => user_update.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -92,34 +83,37 @@ class UpdateUserRoleData {
     return json;
   }
 
-  const UpdateUserRoleData({this.user_update});
+  UpdateUserRoleData({
+    this.user_update,
+  });
 }
 
 @immutable
 class UpdateUserRoleVariables {
   final String id;
   final String role;
-  @Deprecated(
-    'fromJson is deprecated for Variable classes as they are no longer required for deserialization.',
-  )
-  UpdateUserRoleVariables.fromJson(Map<String, dynamic> json)
-    : id = nativeFromJson<String>(json['id']),
-      role = nativeFromJson<String>(json['role']);
+  @Deprecated('fromJson is deprecated for Variable classes as they are no longer required for deserialization.')
+  UpdateUserRoleVariables.fromJson(Map<String, dynamic> json):
+  
+  id = nativeFromJson<String>(json['id']),
+  role = nativeFromJson<String>(json['role']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
     final UpdateUserRoleVariables otherTyped = other as UpdateUserRoleVariables;
-    return id == otherTyped.id && role == otherTyped.role;
+    return id == otherTyped.id && 
+    role == otherTyped.role;
+    
   }
-
   @override
   int get hashCode => Object.hashAll([id.hashCode, role.hashCode]);
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -128,5 +122,9 @@ class UpdateUserRoleVariables {
     return json;
   }
 
-  const UpdateUserRoleVariables({required this.id, required this.role});
+  UpdateUserRoleVariables({
+    required this.id,
+    required this.role,
+  });
 }
+

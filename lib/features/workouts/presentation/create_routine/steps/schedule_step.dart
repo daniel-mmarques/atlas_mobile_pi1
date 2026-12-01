@@ -146,32 +146,36 @@ class _TabLabel extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: selected ? primary : secondary,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              fontSize: 15,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSpacing.minTouch),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: selected ? primary : secondary,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                fontSize: 15,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            height: 3,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: selected ? primary : border.withValues(alpha: 0.45),
-              borderRadius: BorderRadius.circular(2),
+            const SizedBox(height: 8),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              height: 3,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: selected ? primary : border.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

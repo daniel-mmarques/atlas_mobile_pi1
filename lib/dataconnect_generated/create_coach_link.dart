@@ -5,55 +5,41 @@ class CreateCoachLinkVariablesBuilder {
   String studentId;
 
   final FirebaseDataConnect _dataConnect;
-  CreateCoachLinkVariablesBuilder(
-    this._dataConnect, {
-    required this.coachId,
-    required this.studentId,
-  });
-  Deserializer<CreateCoachLinkData> dataDeserializer = (dynamic json) =>
-      CreateCoachLinkData.fromJson(jsonDecode(json));
-  Serializer<CreateCoachLinkVariables> varsSerializer =
-      (CreateCoachLinkVariables vars) => jsonEncode(vars.toJson());
-  Future<OperationResult<CreateCoachLinkData, CreateCoachLinkVariables>>
-  execute() {
+  CreateCoachLinkVariablesBuilder(this._dataConnect, {required  this.coachId,required  this.studentId,});
+  Deserializer<CreateCoachLinkData> dataDeserializer = (dynamic json)  => CreateCoachLinkData.fromJson(jsonDecode(json));
+  Serializer<CreateCoachLinkVariables> varsSerializer = (CreateCoachLinkVariables vars) => jsonEncode(vars.toJson());
+  Future<OperationResult<CreateCoachLinkData, CreateCoachLinkVariables>> execute() {
     return ref().execute();
   }
 
   MutationRef<CreateCoachLinkData, CreateCoachLinkVariables> ref() {
-    CreateCoachLinkVariables vars = CreateCoachLinkVariables(
-      coachId: coachId,
-      studentId: studentId,
-    );
-    return _dataConnect.mutation(
-      "CreateCoachLink",
-      dataDeserializer,
-      varsSerializer,
-      vars,
-    );
+    CreateCoachLinkVariables vars= CreateCoachLinkVariables(coachId: coachId,studentId: studentId,);
+    return _dataConnect.mutation("CreateCoachLink", dataDeserializer, varsSerializer, vars);
   }
 }
 
 @immutable
 class CreateCoachLinkCoachLinkInsert {
   final String id;
-  CreateCoachLinkCoachLinkInsert.fromJson(dynamic json)
-    : id = nativeFromJson<String>(json['id']);
+  CreateCoachLinkCoachLinkInsert.fromJson(dynamic json):
+  
+  id = nativeFromJson<String>(json['id']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
-    final CreateCoachLinkCoachLinkInsert otherTyped =
-        other as CreateCoachLinkCoachLinkInsert;
+    final CreateCoachLinkCoachLinkInsert otherTyped = other as CreateCoachLinkCoachLinkInsert;
     return id == otherTyped.id;
+    
   }
-
   @override
   int get hashCode => id.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -61,31 +47,33 @@ class CreateCoachLinkCoachLinkInsert {
     return json;
   }
 
-  const CreateCoachLinkCoachLinkInsert({required this.id});
+  CreateCoachLinkCoachLinkInsert({
+    required this.id,
+  });
 }
 
 @immutable
 class CreateCoachLinkData {
   final CreateCoachLinkCoachLinkInsert coachLink_insert;
-  CreateCoachLinkData.fromJson(dynamic json)
-    : coachLink_insert = CreateCoachLinkCoachLinkInsert.fromJson(
-        json['coachLink_insert'],
-      );
+  CreateCoachLinkData.fromJson(dynamic json):
+  
+  coachLink_insert = CreateCoachLinkCoachLinkInsert.fromJson(json['coachLink_insert']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
     final CreateCoachLinkData otherTyped = other as CreateCoachLinkData;
     return coachLink_insert == otherTyped.coachLink_insert;
+    
   }
-
   @override
   int get hashCode => coachLink_insert.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -93,35 +81,37 @@ class CreateCoachLinkData {
     return json;
   }
 
-  const CreateCoachLinkData({required this.coachLink_insert});
+  CreateCoachLinkData({
+    required this.coachLink_insert,
+  });
 }
 
 @immutable
 class CreateCoachLinkVariables {
   final String coachId;
   final String studentId;
-  @Deprecated(
-    'fromJson is deprecated for Variable classes as they are no longer required for deserialization.',
-  )
-  CreateCoachLinkVariables.fromJson(Map<String, dynamic> json)
-    : coachId = nativeFromJson<String>(json['coachId']),
-      studentId = nativeFromJson<String>(json['studentId']);
+  @Deprecated('fromJson is deprecated for Variable classes as they are no longer required for deserialization.')
+  CreateCoachLinkVariables.fromJson(Map<String, dynamic> json):
+  
+  coachId = nativeFromJson<String>(json['coachId']),
+  studentId = nativeFromJson<String>(json['studentId']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
-    final CreateCoachLinkVariables otherTyped =
-        other as CreateCoachLinkVariables;
-    return coachId == otherTyped.coachId && studentId == otherTyped.studentId;
+    final CreateCoachLinkVariables otherTyped = other as CreateCoachLinkVariables;
+    return coachId == otherTyped.coachId && 
+    studentId == otherTyped.studentId;
+    
   }
-
   @override
   int get hashCode => Object.hashAll([coachId.hashCode, studentId.hashCode]);
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -130,8 +120,9 @@ class CreateCoachLinkVariables {
     return json;
   }
 
-  const CreateCoachLinkVariables({
+  CreateCoachLinkVariables({
     required this.coachId,
     required this.studentId,
   });
 }
+

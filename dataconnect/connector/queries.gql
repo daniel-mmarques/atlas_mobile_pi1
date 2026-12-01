@@ -41,10 +41,10 @@ query GetUserByUsername($username: String!) @auth(level: USER) {
   }
 }
 
-query SearchUsersByUsername($q: String!, $end: String!) @auth(level: USER) {
+query SearchUsersByUsername($q: String!, $end: String @retired) @auth(level: USER) {
   users(
     where: {
-      username: { ge: $q, le: $end }
+      username: { startsWith: $q }
     }
     limit: 20
   ) {
@@ -66,10 +66,10 @@ query SearchUsersByUsername($q: String!, $end: String!) @auth(level: USER) {
   }
 }
 
-query SearchUsersByName($q: String!, $end: String!) @auth(level: USER) {
+query SearchUsersByName($q: String!, $end: String @retired) @auth(level: USER) {
   users(
     where: {
-      nameLower: { ge: $q, le: $end }
+      nameLower: { startsWith: $q }
     }
     limit: 20
   ) {
@@ -180,7 +180,11 @@ query GetTemplate($id: UUID!) @auth(level: USER) {
 query ListUserTemplates($userId: String!) @auth(level: USER)
 @refresh(onMutationExecuted: { operation: "UpsertTemplate" })
 @refresh(onMutationExecuted: { operation: "DeleteTemplate" }) {
-  templates(where: { user: { id: { eq: $userId } } }) {
+  templates(
+    where: { user: { id: { eq: $userId } } }
+    orderBy: [{ updatedAt: DESC }]
+    limit: 50
+  ) {
     id
     user {
       id
@@ -199,8 +203,13 @@ query ListUserTemplates($userId: String!) @auth(level: USER)
 
 # ---------- Posts ----------
 
-query ListPublicPosts($limit: Int) @auth(level: USER)
-@refresh(onMutationExecuted: { operation: "CreatePost" }) {
+query ListPublicPosts($limit: Int, $viewerId: String!) @auth(level: USER)
+@refresh(onMutationExecuted: { operation: "CreatePost" })
+@refresh(onMutationExecuted: { operation: "InsertPostLike" })
+@refresh(onMutationExecuted: { operation: "DeletePostLike" })
+@refresh(onMutationExecuted: { operation: "SetPostLikeCount" })
+@refresh(onMutationExecuted: { operation: "AddPostComment" })
+@refresh(onMutationExecuted: { operation: "SetPostCommentCount" }) {
   posts(
     where: { isPublic: { eq: true } }
     orderBy: [{ createdAt: DESC }]
@@ -211,14 +220,48 @@ query ListPublicPosts($limit: Int) @auth(level: USER)
       id
       name
       username
+      photoUrl
     }
     caption
+    workoutName
     imageUrl
+    imageUrls
     likes
     comments
     volume
+    durationSeconds
     isPublic
     createdAt
+    likedByViewer: postLikes_on_post(
+      where: { user: { id: { eq: $viewerId } } }
+      limit: 1
+    ) {
+      user { id }
+    }
+    recentLikes: postLikes_on_post(
+      orderBy: [{ createdAt: DESC }]
+      limit: 3
+    ) {
+      user {
+        id
+        name
+        username
+        photoUrl
+      }
+    }
+    latestComment: postComments_on_post(
+      orderBy: [{ createdAt: DESC }]
+      limit: 1
+    ) {
+      text
+      createdAt
+      user {
+        id
+        name
+        username
+        photoUrl
+      }
+    }
   }
 }
 
@@ -234,14 +277,116 @@ query ListUserPosts($userId: String!, $limit: Int) @auth(level: USER)
       id
       name
       username
+      photoUrl
     }
     caption
+    workoutName
     imageUrl
+    imageUrls
     likes
     comments
     volume
     isPublic
     createdAt
+  }
+}
+
+query ListPostsByAuthors($userIds: [String!]!, $limit: Int, $viewerId: String!)
+@auth(level: USER)
+@refresh(onMutationExecuted: { operation: "CreatePost" })
+@refresh(onMutationExecuted: { operation: "InsertPostLike" })
+@refresh(onMutationExecuted: { operation: "DeletePostLike" })
+@refresh(onMutationExecuted: { operation: "SetPostLikeCount" })
+@refresh(onMutationExecuted: { operation: "AddPostComment" })
+@refresh(onMutationExecuted: { operation: "SetPostCommentCount" }) {
+  posts(
+    where: {
+      _and: [
+        { isPublic: { eq: true } }
+        { user: { id: { in: $userIds } } }
+      ]
+    }
+    orderBy: [{ createdAt: DESC }]
+    limit: $limit
+  ) {
+    id
+    user {
+      id
+      name
+      username
+      photoUrl
+    }
+    caption
+    workoutName
+    imageUrl
+    imageUrls
+    likes
+    comments
+    volume
+    durationSeconds
+    isPublic
+    createdAt
+    likedByViewer: postLikes_on_post(
+      where: { user: { id: { eq: $viewerId } } }
+      limit: 1
+    ) {
+      user { id }
+    }
+    recentLikes: postLikes_on_post(
+      orderBy: [{ createdAt: DESC }]
+      limit: 3
+    ) {
+      user {
+        id
+        name
+        username
+        photoUrl
+      }
+    }
+    latestComment: postComments_on_post(
+      orderBy: [{ createdAt: DESC }]
+      limit: 1
+    ) {
+      text
+      createdAt
+      user {
+        id
+        name
+        username
+        photoUrl
+      }
+    }
+  }
+}
+
+query ListPostComments($postId: UUID!) @auth(level: USER)
+@refresh(onMutationExecuted: { operation: "AddPostComment" }) {
+  postComments(
+    where: { post: { id: { eq: $postId } } }
+    orderBy: [{ createdAt: ASC }]
+  ) {
+    id
+    text
+    createdAt
+    user {
+      id
+      name
+      username
+      photoUrl
+    }
+  }
+}
+
+query ListFollowing($followerId: String!) @auth(level: USER)
+@refresh(onMutationExecuted: { operation: "FollowUser" })
+@refresh(onMutationExecuted: { operation: "UnfollowUser" }) {
+  follows(where: { follower: { id: { eq: $followerId } } }) {
+    following {
+      id
+      name
+      username
+      photoUrl
+    }
   }
 }
 
@@ -270,6 +415,7 @@ query GetConversation($id: String!) @auth(level: USER) {
 
 query ListInbox($userId: String!) @auth(level: USER)
 @refresh(onMutationExecuted: { operation: "SendMessage" })
+@refresh(onMutationExecuted: { operation: "UpdateConversationLastMessage" })
 @refresh(onMutationExecuted: { operation: "UpsertConversation" })
 @refresh(onMutationExecuted: { operation: "AddConversationMember" }) {
   conversationMembers(
@@ -317,12 +463,12 @@ query GetConversationByInviteToken($token: String!) @auth(level: USER) {
   }
 }
 
-query SearchCommunities($q: String!, $end: String!) @auth(level: USER) {
+query SearchCommunities($q: String!, $end: String @retired) @auth(level: USER) {
   conversations(
     where: {
       _and: [
         { type: { eq: "community" } }
-        { titleLower: { ge: $q, le: $end } }
+        { titleLower: { startsWith: $q } }
       ]
     }
     limit: 20
@@ -348,7 +494,7 @@ query SearchCommunities($q: String!, $end: String!) @auth(level: USER) {
 
 query ListMessages($conversationId: String!, $limit: Int) @auth(level: USER)
 @refresh(onMutationExecuted: { operation: "SendMessage" })
-@refresh(onMutationExecuted: { operation: "DeleteExpiredMessages" }) {
+@refresh(onMutationExecuted: { operation: "DeleteMessage" }) {
   messages(
     where: { conversation: { id: { eq: $conversationId } } }
     orderBy: [{ createdAt: DESC }]

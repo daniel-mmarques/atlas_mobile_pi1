@@ -10,6 +10,10 @@ void main() {
     expect(AppRoutes.forgotPassword, '/forgot-password');
   });
 
+  test('register route constant is defined', () {
+    expect(AppRoutes.register, '/register');
+  });
+
   test('ForgotPasswordPage accepts initial email from sign-in', () {
     const page = ForgotPasswordPage(initialEmail: 'user@example.com');
     expect(page.initialEmail, 'user@example.com');

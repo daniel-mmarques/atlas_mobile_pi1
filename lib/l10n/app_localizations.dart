@@ -406,6 +406,72 @@ abstract class AppLocalizations {
   /// **'Apple'**
   String get authApple;
 
+  /// No description provided for @authCreateAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar conta'**
+  String get authCreateAccount;
+
+  /// No description provided for @authLoginEmailTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu email'**
+  String get authLoginEmailTitle;
+
+  /// No description provided for @authLoginEmailSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use o email da sua conta para entrar.'**
+  String get authLoginEmailSubtitle;
+
+  /// No description provided for @authLoginPasswordTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua senha'**
+  String get authLoginPasswordTitle;
+
+  /// No description provided for @authLoginPasswordSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se esqueceu, use o botão abaixo para redefinir.'**
+  String get authLoginPasswordSubtitle;
+
+  /// No description provided for @authRegisterEmailTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu email'**
+  String get authRegisterEmailTitle;
+
+  /// No description provided for @authRegisterEmailSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele será o seu acesso ao Atlas.'**
+  String get authRegisterEmailSubtitle;
+
+  /// No description provided for @authRegisterPasswordTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie uma senha'**
+  String get authRegisterPasswordTitle;
+
+  /// No description provided for @authRegisterPasswordSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use pelo menos 6 caracteres.'**
+  String get authRegisterPasswordSubtitle;
+
+  /// No description provided for @authRegisterConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirme a senha'**
+  String get authRegisterConfirmTitle;
+
+  /// No description provided for @authRegisterConfirmSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite a mesma senha mais uma vez.'**
+  String get authRegisterConfirmSubtitle;
+
   /// No description provided for @authGetStarted.
   ///
   /// In pt, this message translates to:
@@ -549,6 +615,90 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Voltar'**
   String get signUpBack;
+
+  /// No description provided for @signUpNameTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como você se chama?'**
+  String get signUpNameTitle;
+
+  /// No description provided for @signUpNameSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'É assim que as pessoas vão te ver no Atlas.'**
+  String get signUpNameSubtitle;
+
+  /// No description provided for @signUpUsernameTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha seu @'**
+  String get signUpUsernameTitle;
+
+  /// No description provided for @signUpUsernameSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um nome único para o seu perfil.'**
+  String get signUpUsernameSubtitle;
+
+  /// No description provided for @signUpBirthTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando você nasceu?'**
+  String get signUpBirthTitle;
+
+  /// No description provided for @signUpBirthSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usamos a idade para adequar os treinos.'**
+  String get signUpBirthSubtitle;
+
+  /// No description provided for @signUpGenderTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual é o seu sexo?'**
+  String get signUpGenderTitle;
+
+  /// No description provided for @signUpGenderSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Isso ajuda a estimar suas métricas.'**
+  String get signUpGenderSubtitle;
+
+  /// No description provided for @signUpHeightTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual é a sua altura?'**
+  String get signUpHeightTitle;
+
+  /// No description provided for @signUpHeightSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em metros, por exemplo 1,75.'**
+  String get signUpHeightSubtitle;
+
+  /// No description provided for @signUpWeightTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual é o seu peso?'**
+  String get signUpWeightTitle;
+
+  /// No description provided for @signUpWeightSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em quilos, por exemplo 70.'**
+  String get signUpWeightSubtitle;
+
+  /// No description provided for @signUpActivityTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como é a sua rotina?'**
+  String get signUpActivityTitle;
+
+  /// No description provided for @signUpActivitySubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha a opção que melhor descreve o seu dia.'**
+  String get signUpActivitySubtitle;
 
   /// No description provided for @genderMale.
   ///
@@ -1201,7 +1351,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedFriends.
   ///
   /// In pt, this message translates to:
-  /// **'Amigos'**
+  /// **'Seguindo'**
   String get feedFriends;
 
   /// No description provided for @feedLoginRequired.
@@ -1215,6 +1365,234 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Comentários em breve'**
   String get feedCommentsSoon;
+
+  /// No description provided for @feedShareTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Postar treino'**
+  String get feedShareTitle;
+
+  /// No description provided for @feedKeepPrivate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter privado'**
+  String get feedKeepPrivate;
+
+  /// No description provided for @feedPublish.
+  ///
+  /// In pt, this message translates to:
+  /// **'Postar'**
+  String get feedPublish;
+
+  /// No description provided for @feedCaptionHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como foi o treino?'**
+  String get feedCaptionHint;
+
+  /// No description provided for @feedAddPhotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar foto'**
+  String get feedAddPhotos;
+
+  /// No description provided for @feedPhotoGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Galeria'**
+  String get feedPhotoGallery;
+
+  /// No description provided for @feedTakePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar foto'**
+  String get feedTakePhoto;
+
+  /// No description provided for @feedPostFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível publicar. Tente novamente.'**
+  String get feedPostFailed;
+
+  /// No description provided for @feedPostUploadFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha ao enviar as fotos. Verifique a conexão e tente de novo.'**
+  String get feedPostUploadFailed;
+
+  /// No description provided for @feedPostPhotoTooLarge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma das fotos é grande demais. Escolha outra ou tire de novo.'**
+  String get feedPostPhotoTooLarge;
+
+  /// No description provided for @feedShareDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data'**
+  String get feedShareDate;
+
+  /// No description provided for @feedShareVisibility.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visibilidade'**
+  String get feedShareVisibility;
+
+  /// No description provided for @feedVisibilityEveryone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos'**
+  String get feedVisibilityEveryone;
+
+  /// No description provided for @feedVisibilityOnlyMe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só eu'**
+  String get feedVisibilityOnlyMe;
+
+  /// No description provided for @feedDiscardWorkout.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar treino'**
+  String get feedDiscardWorkout;
+
+  /// No description provided for @feedDiscardDialogTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tem certeza?'**
+  String get feedDiscardDialogTitle;
+
+  /// No description provided for @feedDiscardDialogMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que deseja fazer com este treino?'**
+  String get feedDiscardDialogMessage;
+
+  /// No description provided for @feedPostPrivate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Postar privado'**
+  String get feedPostPrivate;
+
+  /// No description provided for @feedDiscardConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar'**
+  String get feedDiscardConfirm;
+
+  /// No description provided for @feedDiscardCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get feedDiscardCancel;
+
+  /// No description provided for @feedWorkoutNameHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do treino'**
+  String get feedWorkoutNameHint;
+
+  /// No description provided for @feedStatSets.
+  ///
+  /// In pt, this message translates to:
+  /// **'Séries'**
+  String get feedStatSets;
+
+  /// No description provided for @feedFollowingEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Siga alguém para ver os treinos aqui.'**
+  String get feedFollowingEmpty;
+
+  /// No description provided for @feedCommentsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comentários'**
+  String get feedCommentsTitle;
+
+  /// No description provided for @feedCommentHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comentário'**
+  String get feedCommentHint;
+
+  /// No description provided for @feedCommentsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum comentário ainda'**
+  String get feedCommentsEmpty;
+
+  /// No description provided for @feedFollow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seguir'**
+  String get feedFollow;
+
+  /// No description provided for @feedFollowingAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seguindo'**
+  String get feedFollowingAction;
+
+  /// No description provided for @feedSearchPeople.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar pessoas'**
+  String get feedSearchPeople;
+
+  /// No description provided for @feedSearchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome ou usuário'**
+  String get feedSearchHint;
+
+  /// No description provided for @feedTimeAgoNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'agora'**
+  String get feedTimeAgoNow;
+
+  /// No description provided for @feedTimeAgoMinutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'há {count} min'**
+  String feedTimeAgoMinutes(int count);
+
+  /// No description provided for @feedTimeAgoHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'há {count} h'**
+  String feedTimeAgoHours(int count);
+
+  /// No description provided for @feedTimeAgoDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'há {count} d'**
+  String feedTimeAgoDays(int count);
+
+  /// No description provided for @feedStatTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo'**
+  String get feedStatTime;
+
+  /// No description provided for @feedStatVolume.
+  ///
+  /// In pt, this message translates to:
+  /// **'Volume'**
+  String get feedStatVolume;
+
+  /// No description provided for @feedLikedBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Curtido por {name}'**
+  String feedLikedBy(String name);
+
+  /// No description provided for @feedLikedByOthers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Curtido por {name} e outras pessoas'**
+  String feedLikedByOthers(String name);
 
   /// No description provided for @messagesTitle.
   ///
@@ -1275,6 +1653,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Vínculo coach criado'**
   String get messagesCoachLinkCreated;
+
+  /// No description provided for @messagesActionFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível concluir. Tente novamente.'**
+  String get messagesActionFailed;
 
   /// No description provided for @chatTitle.
   ///
@@ -1899,6 +2283,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Digite um nome para a rotina'**
   String get routineNameRequired;
+
+  /// No description provided for @routineExerciseNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nota'**
+  String get routineExerciseNote;
 
   /// No description provided for @routineExerciseNoteHint.
   ///

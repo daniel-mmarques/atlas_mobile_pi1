@@ -108,7 +108,7 @@ class _MessagesPageState extends State<MessagesPage> {
 
                 return ListView.separated(
                   padding: EdgeInsets.only(
-                    bottom: AppSpacing.shellBottomInset +
+                    bottom: AppSpacing.fabBottomInset +
                         MediaQuery.paddingOf(context).bottom,
                   ),
                   itemCount: conversations.length,

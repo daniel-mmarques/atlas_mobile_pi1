@@ -73,74 +73,95 @@ class _ShareProfilePageState extends State<ShareProfilePage> {
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(26),
-          child: Column(
-            children: [
-              SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment(value: true, label: Text(l10n.chatTitle)),
-                  ButtonSegment(value: false, label: Text(l10n.coachTitle)),
-                ],
-                selected: {_chatMode},
-                onSelectionChanged: (value) {
-                  setState(() => _chatMode = value.first);
-                },
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                _chatMode
-                    ? 'Escaneie para iniciar uma conversa comigo'
-                    : 'Escaneie para vincular coach/aluno',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textSecondary(context)),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Container(
-                height: 320,
-                width: double.infinity,
-                padding: const EdgeInsets.all(26),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: _loading && !_chatMode
-                    ? const Center(child: CircularProgressIndicator())
-                    : payload != null
-                        ? QrImageView(
-                            data: payload,
-                            backgroundColor: Colors.white,
-                          )
-                        : Center(
-                            child: Text(
-                              l10n.errorGeneric,
-                              style: TextStyle(
-                                color: AppColors.textSecondary(context),
-                              ),
-                            ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final qrSide =
+                (constraints.maxHeight * 0.45).clamp(160.0, 320.0);
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(26),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight - 52),
+                child: IntrinsicHeight(
+                  child: Column(
+                    children: [
+                      SegmentedButton<bool>(
+                        segments: [
+                          ButtonSegment(
+                            value: true,
+                            label: Text(l10n.chatTitle),
                           ),
-              ),
-              const Spacer(),
-              AppActionButton(
-                label: l10n.copyLink,
-                emphasized: true,
-                onTap: () {
-                  if (payload == null) return;
-                  Clipboard.setData(ClipboardData(text: payload));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.linkCopied)),
-                  );
-                },
-              ),
-              if (!_chatMode) ...[
-                const SizedBox(height: AppSpacing.sm),
-                TextButton(
-                  onPressed: _loading ? null : _generateCoachLink,
-                  child: Text(l10n.coachGenerateNewQr),
+                          ButtonSegment(
+                            value: false,
+                            label: Text(l10n.coachTitle),
+                          ),
+                        ],
+                        selected: {_chatMode},
+                        onSelectionChanged: (value) {
+                          setState(() => _chatMode = value.first);
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Text(
+                        _chatMode
+                            ? 'Escaneie para iniciar uma conversa comigo'
+                            : 'Escaneie para vincular coach/aluno',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.textSecondary(context),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Container(
+                        height: qrSide,
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(26),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardColor,
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: _loading && !_chatMode
+                            ? const Center(child: CircularProgressIndicator())
+                            : payload != null
+                                ? QrImageView(
+                                    data: payload,
+                                    backgroundColor: Colors.white,
+                                  )
+                                : Center(
+                                    child: Text(
+                                      l10n.errorGeneric,
+                                      style: TextStyle(
+                                        color:
+                                            AppColors.textSecondary(context),
+                                      ),
+                                    ),
+                                  ),
+                      ),
+                      const Spacer(),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppActionButton(
+                        label: l10n.copyLink,
+                        emphasized: true,
+                        onTap: () {
+                          if (payload == null) return;
+                          Clipboard.setData(ClipboardData(text: payload));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.linkCopied)),
+                          );
+                        },
+                      ),
+                      if (!_chatMode) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        TextButton(
+                          onPressed: _loading ? null : _generateCoachLink,
+                          child: Text(l10n.coachGenerateNewQr),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-              ],
-            ],
-          ),
+              ),
+            );
+          },
         ),
       ),
     );

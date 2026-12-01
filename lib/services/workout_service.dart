@@ -22,11 +22,13 @@ class WorkoutService {
     final key = '$userId:${limit ?? 'all'}';
     return _watchCache.putIfAbsent(
       key,
-      () => _repository
-          .watchUserWorkouts(userId, limit: limit)
-          .asBroadcastStream(),
+      () => _repository.watchUserWorkouts(userId, limit: limit).asBroadcastStream(
+            onCancel: (_) => _watchCache.remove(key),
+          ),
     );
   }
+
+  void clearCache() => _watchCache.clear();
 
   /// Recent workouts for list UIs (history, cards).
   Stream<List<Workout>> watchUserWorkoutsList(String userId) =>

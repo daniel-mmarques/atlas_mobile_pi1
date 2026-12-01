@@ -1,11 +1,13 @@
 import 'package:atlas_mobile_pi1/core/l10n/l10n_ext.dart';
 import 'package:atlas_mobile_pi1/core/navigation/app_routes.dart';
 import 'package:atlas_mobile_pi1/core/theme/app_spacing.dart';
-import 'package:atlas_mobile_pi1/features/workouts/data/templates_repository.dart';
+import 'package:atlas_mobile_pi1/features/workouts/domain/entities/workout_template.dart';
 import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/show_create_routine_sheet.dart';
 import 'package:atlas_mobile_pi1/services/auth_service.dart';
+import 'package:atlas_mobile_pi1/services/templates_service.dart';
 import 'package:atlas_mobile_pi1/services/workout_service.dart';
 import 'package:atlas_mobile_pi1/ui/components/app_action_button.dart';
+import 'package:atlas_mobile_pi1/ui/navigation/shell_tab_scope.dart';
 import 'package:atlas_mobile_pi1/ui/widgets/routine_card.dart';
 import 'package:atlas_mobile_pi1/ui/widgets/shell_page_header.dart';
 import 'package:flutter/material.dart';
@@ -15,12 +17,15 @@ import 'package:provider/provider.dart';
 class WorkoutPage extends StatelessWidget {
   const WorkoutPage({super.key});
 
+  static const tabIndex = 2;
+
   @override
   Widget build(BuildContext context) {
     final userId = context.select<AuthService, String?>((a) => a.user?.uid);
     final l10n = context.l10n;
     final bottomClearance =
         AppSpacing.shellBottomInset + MediaQuery.paddingOf(context).bottom;
+    final tabActive = ShellTabScope.isActive(context, tabIndex);
 
     return Scaffold(
       body: SafeArea(
@@ -54,7 +59,7 @@ class WorkoutPage extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.only(bottom: bottomClearance),
                 child: ClipRect(
-                  child: userId == null
+                  child: userId == null || !tabActive
                       ? const SizedBox.shrink()
                       : _RoutinesScroll(userId: userId),
                 ),
@@ -75,11 +80,11 @@ class _RoutinesScroll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final templatesRepo = context.read<TemplatesRepository>();
+    final templatesService = context.read<TemplatesService>();
     final l10n = context.l10n;
 
     return StreamBuilder<List<WorkoutTemplate>>(
-      stream: templatesRepo.watchUserTemplates(userId),
+      stream: templatesService.watchUserTemplates(userId),
       builder: (context, templatesSnap) {
         final templates = templatesSnap.data ?? const <WorkoutTemplate>[];
         final templatesLoading = templatesSnap.connectionState ==

@@ -1,9 +1,10 @@
 import 'package:atlas_mobile_pi1/core/l10n/l10n_ext.dart';
 import 'package:atlas_mobile_pi1/core/navigation/app_routes.dart';
+import 'package:atlas_mobile_pi1/core/navigation/workout_route_loader.dart';
 import 'package:atlas_mobile_pi1/features/auth/domain/entities/app_user.dart';
 import 'package:atlas_mobile_pi1/features/auth/domain/repositories/user_repository.dart';
 import 'package:atlas_mobile_pi1/features/auth/presentation/pages/forgot_password_page.dart';
-import 'package:atlas_mobile_pi1/features/auth/presentation/pages/onboarding_page.dart';
+import 'package:atlas_mobile_pi1/features/auth/presentation/pages/register_page.dart';
 import 'package:atlas_mobile_pi1/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:atlas_mobile_pi1/features/auth/presentation/pages/sign_up_page.dart';
 import 'package:atlas_mobile_pi1/features/auth/presentation/pages/verify_email_page.dart';
@@ -52,14 +53,13 @@ GoRouter createAppRouter({
       }
 
       const publicAuthRoutes = {
-        AppRoutes.onboarding,
+        AppRoutes.login,
         AppRoutes.forgotPassword,
+        AppRoutes.register,
       };
 
       if (!isLogged) {
-        return publicAuthRoutes.contains(location)
-            ? null
-            : AppRoutes.onboarding;
+        return publicAuthRoutes.contains(location) ? null : AppRoutes.login;
       }
 
       if (needsEmailVerification) {
@@ -93,8 +93,12 @@ GoRouter createAppRouter({
         builder: (_, _) => const SplashScreen(),
       ),
       GoRoute(
-        path: AppRoutes.onboarding,
-        builder: (_, _) => const OnboardingPage(),
+        path: AppRoutes.login,
+        builder: (_, _) => const AuthTheme(child: SignInPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (_, _) => const AuthTheme(child: RegisterPage()),
       ),
       GoRoute(
         path: AppRoutes.forgotPassword,
@@ -227,12 +231,19 @@ GoRouter createAppRouter({
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final workout = state.extra as Workout?;
-          if (workout == null) {
+          if (workout != null) {
+            return WorkoutDetailsPage(workout: workout);
+          }
+          final id = state.pathParameters['id'];
+          if (id == null || id.isEmpty) {
             return Scaffold(
               body: Center(child: Text(context.l10n.workoutsNotFound)),
             );
           }
-          return WorkoutDetailsPage(workout: workout);
+          return WorkoutRouteLoader(
+            workoutId: id,
+            builder: (loaded) => WorkoutDetailsPage(workout: loaded),
+          );
         },
       ),
       GoRoute(
@@ -240,12 +251,19 @@ GoRouter createAppRouter({
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final workout = state.extra as Workout?;
-          if (workout == null) {
+          if (workout != null) {
+            return WorkoutSessionPage(workout: workout);
+          }
+          final id = state.pathParameters['id'];
+          if (id == null || id.isEmpty) {
             return Scaffold(
               body: Center(child: Text(context.l10n.workoutsNotFound)),
             );
           }
-          return WorkoutSessionPage(workout: workout);
+          return WorkoutRouteLoader(
+            workoutId: id,
+            builder: (loaded) => WorkoutSessionPage(workout: loaded),
+          );
         },
       ),
       GoRoute(
@@ -253,12 +271,19 @@ GoRouter createAppRouter({
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final workout = state.extra as Workout?;
-          if (workout == null) {
+          if (workout != null) {
+            return TransitionPage(workout: workout);
+          }
+          final id = state.pathParameters['id'];
+          if (id == null || id.isEmpty) {
             return Scaffold(
               body: Center(child: Text(context.l10n.workoutsNotFound)),
             );
           }
-          return TransitionPage(workout: workout);
+          return WorkoutRouteLoader(
+            workoutId: id,
+            builder: (loaded) => TransitionPage(workout: loaded),
+          );
         },
       ),
     ],

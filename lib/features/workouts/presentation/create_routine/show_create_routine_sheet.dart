@@ -5,11 +5,9 @@ import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/c
 import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/steps/edit_name_step.dart';
 import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/steps/preset_name_step.dart';
 import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/steps/routine_builder_step.dart';
-import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/steps/routine_exercise_page.dart';
 import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/steps/schedule_step.dart';
 import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/widgets/create_routine_chrome.dart';
 import 'package:atlas_mobile_pi1/ui/components/atlas_sheet.dart';
-import 'package:atlas_mobile_pi1/ui/components/atlas_sheet_chrome.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -25,17 +23,12 @@ Future<void> showCreateRoutineSheet(BuildContext context) {
 
   final templatesRepo = context.read<TemplatesRepository>();
 
-  return showAtlasSheet<void>(
-    context: context,
-    builder: (_) {
-      return ChangeNotifierProvider(
-        create: (_) => CreateRoutineController(
-          templatesRepository: templatesRepo,
-          userId: userId,
-        ),
-        child: const CreateRoutineSheet(),
-      );
-    },
+  return _openRoutinePage(
+    context,
+    CreateRoutineController(
+      templatesRepository: templatesRepo,
+      userId: userId,
+    ),
   );
 }
 
@@ -54,19 +47,30 @@ Future<void> showRoutineDetailSheet(
 
   final templatesRepo = context.read<TemplatesRepository>();
 
-  return showAtlasSheet<void>(
-    context: context,
-    builder: (_) {
-      return ChangeNotifierProvider(
-        create: (_) => CreateRoutineController(
-          templatesRepository: templatesRepo,
-          userId: userId,
-          existing: template,
-        ),
-        child: const CreateRoutineSheet(),
-      );
-    },
+  return _openRoutinePage(
+    context,
+    CreateRoutineController(
+      templatesRepository: templatesRepo,
+      userId: userId,
+      existing: template,
+    ),
   );
+}
+
+Future<void> _openRoutinePage(
+  BuildContext context,
+  CreateRoutineController controller,
+) {
+  return Navigator.of(context, rootNavigator: true).push<void>(
+    MaterialPageRoute(
+      builder: (_) => ChangeNotifierProvider<CreateRoutineController>.value(
+        value: controller,
+        child: const Scaffold(
+          body: SafeArea(child: CreateRoutineSheet()),
+        ),
+      ),
+    ),
+  ).whenComplete(controller.dispose);
 }
 
 class CreateRoutineSheet extends StatelessWidget {
@@ -77,60 +81,40 @@ class CreateRoutineSheet extends StatelessWidget {
     final step = context.select<CreateRoutineController, CreateRoutineStep>(
       (c) => c.step,
     );
-    final editingIndex =
-        context.select<CreateRoutineController, int?>((c) => c.editingExerciseIndex);
     final progress =
         context.select<CreateRoutineController, double>((c) => c.progress);
     final controller = context.read<CreateRoutineController>();
 
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: AppSpacing.sheetInitial,
-      minChildSize: AppSpacing.sheetMinContent,
-      maxChildSize: AppSpacing.sheetMax,
-      shouldCloseOnMinExtent: true,
-      builder: (context, scrollController) {
-        return Column(
-          children: [
-            const AtlasSheetHandle(),
-            if (step != CreateRoutineStep.builder && editingIndex == null)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sheetPaddingH,
-                ),
-                child: CreateRoutineHeader(
-                  progress: progress,
-                  onNav: step == CreateRoutineStep.preset
-                      ? () => Navigator.of(context).maybePop()
-                      : controller.goBack,
-                  isDismiss: step == CreateRoutineStep.preset,
-                ),
-              ),
-              Expanded(
-                child: AtlasSheetContentTransition(
-                  child: editingIndex != null
-                      ? KeyedSubtree(
-                          key: ValueKey('exercise_$editingIndex'),
-                          child: RoutineExercisePage(
-                            exerciseIndex: editingIndex,
-                          ),
-                        )
-                      : KeyedSubtree(
-                          key: ValueKey(step),
-                          child: switch (step) {
-                            CreateRoutineStep.preset => const PresetNameStep(),
-                            CreateRoutineStep.name => const EditNameStep(),
-                            CreateRoutineStep.schedule => const ScheduleStep(),
-                            CreateRoutineStep.builder => RoutineBuilderStep(
-                                onClosed: () => Navigator.of(context).pop(),
-                              ),
-                          },
-                        ),
-                ),
-              ),
-            ],
-        );
-      },
+    return Column(
+      children: [
+        if (step != CreateRoutineStep.builder)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sheetPaddingH,
+            ),
+            child: CreateRoutineHeader(
+              progress: progress,
+              onNav: step == CreateRoutineStep.preset
+                  ? () => Navigator.of(context).maybePop()
+                  : controller.goBack,
+            ),
+          ),
+        Expanded(
+          child: AtlasSheetContentTransition(
+            child: KeyedSubtree(
+              key: ValueKey(step),
+              child: switch (step) {
+                CreateRoutineStep.preset => const PresetNameStep(),
+                CreateRoutineStep.name => const EditNameStep(),
+                CreateRoutineStep.schedule => const ScheduleStep(),
+                CreateRoutineStep.builder => RoutineBuilderStep(
+                    onClosed: () => Navigator.of(context).pop(),
+                  ),
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,15 +1,20 @@
+import 'package:atlas_mobile_pi1/core/errors/auth_exception.dart';
 import 'package:atlas_mobile_pi1/core/l10n/l10n_ext.dart';
 import 'package:atlas_mobile_pi1/core/theme/app_colors.dart';
 import 'package:atlas_mobile_pi1/core/theme/app_radii.dart';
-import 'package:atlas_mobile_pi1/core/theme/responsive.dart';
 import 'package:atlas_mobile_pi1/core/utils/date_formatters.dart';
 import 'package:atlas_mobile_pi1/features/auth/domain/enums/activity_level.dart';
 import 'package:atlas_mobile_pi1/features/auth/domain/enums/gender.dart';
 import 'package:atlas_mobile_pi1/features/auth/domain/repositories/user_repository.dart';
 import 'package:atlas_mobile_pi1/features/auth/presentation/validators/sign_up_validators.dart';
-import 'package:atlas_mobile_pi1/features/auth/presentation/widgets/auth_input_decoration.dart';
+import 'package:atlas_mobile_pi1/features/auth/presentation/widgets/auth_flow_scaffold.dart';
+import 'package:atlas_mobile_pi1/features/auth/presentation/widgets/auth_step_field.dart';
+import 'package:atlas_mobile_pi1/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+enum _ProfileStep { name, username, birth, gender, height, weight, activity }
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({
@@ -26,625 +31,428 @@ class SignUpPage extends StatefulWidget {
 }
 
 class _SignUpPageState extends State<SignUpPage> {
-  int _currentStep = 0;
-  bool _isSaving = false;
-
-  final _formKeys = [
-    GlobalKey<FormState>(),
-    GlobalKey<FormState>(),
-    GlobalKey<FormState>(),
-  ];
-
   final _nameController = TextEditingController();
   final _usernameController = TextEditingController();
-  final _birthDateController = TextEditingController();
   final _heightController = TextEditingController();
   final _weightController = TextEditingController();
+  final _nameFocus = FocusNode();
+  final _usernameFocus = FocusNode();
+  final _heightFocus = FocusNode();
+  final _weightFocus = FocusNode();
 
+  var _step = _ProfileStep.name;
+  DateTime? _birthDate;
   Gender? _gender;
   ActivityLevel? _activityLevel;
+  var _loading = false;
+  String? _error;
 
-  static const _subtitles = [
-    'Primeiro informe alguns dados básicos.',
-    'Isso nos ajuda a projetar os melhores treinos.',
-    'Escolha a opção que melhor descreve sua rotina.',
-  ];
+  @override
+  void initState() {
+    super.initState();
+    final draft = context.read<AuthService>().registerDraft;
+    if (draft != null) {
+      _nameController.text = draft.name;
+      _usernameController.text = draft.username;
+      _heightController.text = draft.heightText;
+      _weightController.text = draft.weightText;
+      _birthDate = draft.birthDate;
+      _gender = draft.gender;
+      _activityLevel = draft.activityLevel;
+    }
+    for (final controller in [
+      _nameController,
+      _usernameController,
+      _heightController,
+      _weightController,
+    ]) {
+      controller.addListener(_onChanged);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _focusCurrent());
+  }
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _usernameController.dispose();
-    _birthDateController.dispose();
-    _heightController.dispose();
-    _weightController.dispose();
+    for (final controller in [
+      _nameController,
+      _usernameController,
+      _heightController,
+      _weightController,
+    ]) {
+      controller.removeListener(_onChanged);
+      controller.dispose();
+    }
+    _nameFocus.dispose();
+    _usernameFocus.dispose();
+    _heightFocus.dispose();
+    _weightFocus.dispose();
     super.dispose();
   }
 
-  Future<void> _completeRegistration() async {
-    setState(() => _isSaving = true);
-    final l10n = context.l10n;
+  void _onChanged() {
+    setState(() => _error = null);
+  }
 
-    try {
-      final birthDate = DateFormatters.parseDate(_birthDateController.text);
-      if (birthDate == null || _gender == null || _activityLevel == null) {
-        throw Exception('Dados incompletos');
+  void _focusCurrent() {
+    final node = switch (_step) {
+      _ProfileStep.name => _nameFocus,
+      _ProfileStep.username => _usernameFocus,
+      _ProfileStep.height => _heightFocus,
+      _ProfileStep.weight => _weightFocus,
+      _ => null,
+    };
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (node == null) {
+        FocusScope.of(context).unfocus();
+      } else {
+        node.requestFocus();
       }
+    });
+  }
 
-      final height = double.parse(
-        _heightController.text.replaceAll(',', '.'),
-      );
-      final weight = double.parse(
-        _weightController.text.replaceAll(',', '.'),
-      );
+  String? _stepError(AppLocalizations l10n) {
+    return switch (_step) {
+      _ProfileStep.name => CreateUserValidators.names(
+        _nameController.text,
+        l10n,
+      ),
+      _ProfileStep.username => CreateUserValidators.username(
+        _usernameController.text,
+        l10n,
+      ),
+      _ProfileStep.birth => CreateUserValidators.age(
+        _birthDate == null ? null : DateFormatters.formatDate(_birthDate!),
+        l10n,
+      ),
+      _ProfileStep.gender => CreateUserValidators.gender(_gender, l10n),
+      _ProfileStep.height => CreateUserValidators.height(
+        _heightController.text,
+        l10n,
+      ),
+      _ProfileStep.weight => CreateUserValidators.weight(
+        _weightController.text,
+        l10n,
+      ),
+      _ProfileStep.activity => CreateUserValidators.activityLevel(
+        _activityLevel,
+        l10n,
+      ),
+    };
+  }
 
-      final username = _usernameController.text.trim();
+  void _goBack() {
+    if (_step == _ProfileStep.name) return;
+    setState(() {
+      _step = _ProfileStep.values[_step.index - 1];
+      _error = null;
+    });
+    _focusCurrent();
+  }
+
+  Future<void> _goNext() async {
+    final l10n = context.l10n;
+    final error = _stepError(l10n);
+    if (error != null) {
+      setState(() => _error = error);
+      return;
+    }
+
+    if (_step == _ProfileStep.username) {
+      final available = await _usernameIsAvailable(l10n);
+      if (!available || !mounted) return;
+    }
+
+    if (_step == _ProfileStep.activity) {
+      await _completeRegistration();
+      return;
+    }
+
+    setState(() {
+      _step = _ProfileStep.values[_step.index + 1];
+      _error = null;
+    });
+    _focusCurrent();
+  }
+
+  Future<bool> _usernameIsAvailable(AppLocalizations l10n) async {
+    final requested = _usernameController.text.trim();
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
       final available = await widget.usersRepository.isUsernameAvailable(
-        username,
+        requested,
         excludeUid: widget.uid,
       );
+      if (!mounted) return false;
+      if (_usernameController.text.trim() != requested) return false;
       if (!available) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.validationUsernameTaken)),
-          );
-        }
-        return;
+        setState(() => _error = l10n.validationUsernameTaken);
+        return false;
       }
+      return true;
+    } catch (_) {
+      if (mounted) setState(() => _error = l10n.errorGeneric);
+      return false;
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
+  Future<void> _completeRegistration() async {
+    final l10n = context.l10n;
+    final birthDate = _birthDate;
+    final gender = _gender;
+    final activityLevel = _activityLevel;
+    if (birthDate == null || gender == null || activityLevel == null) {
+      setState(() => _error = l10n.errorGeneric);
+      return;
+    }
+
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final height = double.parse(
+        _heightController.text.trim().replaceAll(',', '.'),
+      );
+      final weight = double.parse(
+        _weightController.text.trim().replaceAll(',', '.'),
+      );
       await widget.usersRepository.completeProfile(
         uid: widget.uid,
         name: _nameController.text.trim(),
-        username: username,
+        username: _usernameController.text.trim(),
         birthDate: birthDate,
-        gender: _gender!,
+        gender: gender,
         height: height,
         weight: weight,
-        activityLevel: _activityLevel!,
+        activityLevel: activityLevel,
       );
-    } catch (e) {
-      if (mounted) {
-        final message = e.toString().replaceFirst('Exception: ', '');
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              message.contains('@') || message.contains('perfil')
-                  ? message
-                  : l10n.errorGeneric,
-            ),
-          ),
-        );
-      }
+      if (mounted) context.read<AuthService>().clearRegisterDraft();
+    } on AuthException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = l10n.errorGeneric);
     } finally {
-      if (mounted) setState(() => _isSaving = false);
+      if (mounted) setState(() => _loading = false);
     }
   }
 
-  void _onContinue() {
-    FocusScope.of(context).unfocus();
-    final formState = _formKeys[_currentStep].currentState;
-    if (formState == null) return;
-    if (!formState.validate()) return;
-
-    if (_currentStep < 2) {
-      setState(() => _currentStep++);
-    } else {
-      _completeRegistration();
-    }
-  }
-
-  void _onBack() {
-    FocusScope.of(context).unfocus();
-    if (_currentStep > 0) {
-      setState(() => _currentStep--);
-    }
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final firstDate = DateTime(today.year - 120, today.month, today.day);
+    final lastDate = DateTime(today.year - 15, today.month, today.day);
+    final picked = await showDatePicker(
+      context: context,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      initialDate:
+          _birthDate ?? DateTime(today.year - 18, today.month, today.day),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _birthDate = picked;
+      _error = null;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final titles = [
-      l10n.signUpTitleAccount,
-      l10n.signUpTitleProfile,
-      l10n.signUpTitleBody,
-    ];
-    final stepLabels = [
-      l10n.signUpStepAccount,
-      l10n.signUpStepProfile,
-      l10n.signUpStepBody,
-    ];
-    final titleSize = AppResponsive.font(context, base: 26, min: 20, max: 28);
-    final subtitleSize = AppResponsive.font(context, base: 15, min: 13, max: 16);
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final short = AppResponsive.isShort(context);
+    final valid = _stepError(l10n) == null;
+    final isLast = _step == _ProfileStep.activity;
 
-    return Scaffold(
-      backgroundColor: AppColors.surface(context),
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        bottom: false,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final panelMaxHeight = constraints.maxHeight *
-                (keyboardOpen ? 0.88 : (short ? 0.78 : 0.72));
+    return AuthFlowScaffold(
+      stepCount: _ProfileStep.values.length,
+      stepIndex: _step.index,
+      title: switch (_step) {
+        _ProfileStep.name => l10n.signUpNameTitle,
+        _ProfileStep.username => l10n.signUpUsernameTitle,
+        _ProfileStep.birth => l10n.signUpBirthTitle,
+        _ProfileStep.gender => l10n.signUpGenderTitle,
+        _ProfileStep.height => l10n.signUpHeightTitle,
+        _ProfileStep.weight => l10n.signUpWeightTitle,
+        _ProfileStep.activity => l10n.signUpActivityTitle,
+      },
+      subtitle: switch (_step) {
+        _ProfileStep.name => l10n.signUpNameSubtitle,
+        _ProfileStep.username => l10n.signUpUsernameSubtitle,
+        _ProfileStep.birth => l10n.signUpBirthSubtitle,
+        _ProfileStep.gender => l10n.signUpGenderSubtitle,
+        _ProfileStep.height => l10n.signUpHeightSubtitle,
+        _ProfileStep.weight => l10n.signUpWeightSubtitle,
+        _ProfileStep.activity => l10n.signUpActivitySubtitle,
+      },
+      onBack: _loading || _step == _ProfileStep.name ? null : _goBack,
+      primaryLabel: isLast ? l10n.signUpFinish : l10n.signUpNext,
+      onPrimary: _loading || !valid ? null : _goNext,
+      primaryLoading: _loading,
+      footer: _error == null ? null : AuthFlowError(_error!),
+      body: switch (_step) {
+        _ProfileStep.name => _textStep(
+          controller: _nameController,
+          focusNode: _nameFocus,
+          hint: l10n.signUpNameHint,
+          textCapitalization: TextCapitalization.words,
+        ),
+        _ProfileStep.username => _textStep(
+          controller: _usernameController,
+          focusNode: _usernameFocus,
+          hint: l10n.signUpUsernameHint,
+          autocorrect: false,
+          enableSuggestions: false,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9._@]')),
+            TextInputFormatter.withFunction((oldValue, newValue) {
+              return newValue.copyWith(text: newValue.text.toLowerCase());
+            }),
+          ],
+        ),
+        _ProfileStep.birth => _birthStep(l10n),
+        _ProfileStep.gender => _choiceStep(
+          options: Gender.values,
+          selected: _gender,
+          labelOf: (value) => value.label(l10n),
+          onSelected: (value) => setState(() {
+            _gender = value;
+            _error = null;
+          }),
+        ),
+        _ProfileStep.height => _textStep(
+          controller: _heightController,
+          focusNode: _heightFocus,
+          hint: l10n.signUpHeightHint,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          fontSize: 36,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+          ],
+        ),
+        _ProfileStep.weight => _textStep(
+          controller: _weightController,
+          focusNode: _weightFocus,
+          hint: l10n.signUpWeightHint,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          fontSize: 36,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+          ],
+        ),
+        _ProfileStep.activity => _choiceStep(
+          options: ActivityLevel.values,
+          selected: _activityLevel,
+          labelOf: (value) => value.label(l10n),
+          onSelected: (value) => setState(() {
+            _activityLevel = value;
+            _error = null;
+          }),
+        ),
+      },
+    );
+  }
 
-            return Column(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      AppResponsive.isCompact(context) ? 16 : 24,
-                      short ? 12 : 24,
-                      AppResponsive.isCompact(context) ? 16 : 24,
-                      12,
-                    ),
-                    child: Align(
-                      alignment: Alignment.topLeft,
-                      child: SingleChildScrollView(
-                        physics: const ClampingScrollPhysics(),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              titles[_currentStep],
-                              style: TextStyle(
-                                color: AppColors.textPrimary(context),
-                                fontSize: titleSize,
-                                fontWeight: FontWeight.w900,
-                                height: 1.2,
-                              ),
-                            ),
-                            SizedBox(height: short ? 8 : 12),
-                            Text(
-                              _subtitles[_currentStep],
-                              style: TextStyle(
-                                color: AppColors.textSecondary(context),
-                                fontSize: subtitleSize,
-                                height: 1.35,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: panelMaxHeight),
-                  child: Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceSecondary(context),
-                      borderRadius: AppRadii.authPanel,
-                    ),
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.only(
-                        top: short ? 16 : 24,
-                        left: 16,
-                        right: 16,
-                        bottom: 24 + MediaQuery.paddingOf(context).bottom,
-                      ),
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _StepIndicator(
-                            currentStep: _currentStep,
-                            labels: stepLabels,
-                          ),
-                          const SizedBox(height: 20),
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 200),
-                            child: KeyedSubtree(
-                              key: ValueKey(_currentStep),
-                              child: _buildStepForm(),
-                            ),
-                          ),
-                          if (_currentStep > 0)
-                            Align(
-                              alignment: Alignment.center,
-                              child: TextButton(
-                                onPressed: _isSaving ? null : _onBack,
-                                child: Text(
-                                  l10n.signUpBack,
-                                  style: TextStyle(
-                                    color: AppColors.accentOf(context),
-                                    fontSize: AppResponsive.font(
-                                      context,
-                                      base: 14,
-                                      min: 13,
-                                    ),
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            )
-                          else
-                            const SizedBox(height: 16),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton(
-                                onPressed: _isSaving ? null : _onContinue,
-                                style: ElevatedButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(50),
-                                  backgroundColor: AppColors.accentOf(context),
-                                  disabledBackgroundColor:
-                                      AppColors.accentOf(context).withValues(alpha: 0.6),
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius: AppRadii.pill,
-                                  ),
-                                ),
-                                child: _isSaving
-                                    ? SizedBox(
-                                        height: 22,
-                                        width: 22,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: AppColors.onAccentOf(context),
-                                        ),
-                                      )
-                                    : Text(
-                                        _currentStep == 2
-                                            ? l10n.signUpFinish
-                                            : l10n.signUpNext,
-                                        style: TextStyle(
-                                          fontSize: AppResponsive.font(
-                                            context,
-                                            base: 16,
-                                            min: 14,
-                                          ),
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.onAccentOf(context),
-                                        ),
-                                      ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
+  Widget _textStep({
+    required TextEditingController controller,
+    required FocusNode focusNode,
+    required String hint,
+    TextCapitalization textCapitalization = TextCapitalization.none,
+    bool autocorrect = true,
+    bool enableSuggestions = true,
+    TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
+    double fontSize = 28,
+  }) {
+    return Align(
+      alignment: Alignment.topLeft,
+      child: AuthStepField(
+        controller: controller,
+        focusNode: focusNode,
+        hint: hint,
+        textCapitalization: textCapitalization,
+        autocorrect: autocorrect,
+        enableSuggestions: enableSuggestions,
+        keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
+        fontSize: fontSize,
+        onSubmitted: (_) => _goNext(),
+      ),
+    );
+  }
+
+  Widget _birthStep(AppLocalizations l10n) {
+    final hasDate = _birthDate != null;
+    return Align(
+      alignment: Alignment.topLeft,
+      child: GestureDetector(
+        onTap: _loading ? null : _pickBirthDate,
+        behavior: HitTestBehavior.opaque,
+        child: Text(
+          hasDate
+              ? DateFormatters.formatDate(_birthDate!)
+              : l10n.signUpBirthHint,
+          style: TextStyle(
+            fontSize: 32,
+            fontWeight: FontWeight.w700,
+            height: 1.2,
+            color: hasDate
+                ? AppColors.textPrimary(context)
+                : AppColors.textSecondary(context).withValues(alpha: 0.7),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildStepForm() {
-    switch (_currentStep) {
-      case 0:
-        return _FirstStepForm(
-          formKey: _formKeys[0],
-          nameController: _nameController,
-          usernameController: _usernameController,
-          birthDateController: _birthDateController,
-        );
-      case 1:
-        return _SecondStepForm(
-          formKey: _formKeys[1],
-          heightController: _heightController,
-          weightController: _weightController,
-          gender: _gender,
-          onGenderChanged: (value) => setState(() => _gender = value),
-        );
-      default:
-        return _ThirdStepForm(
-          formKey: _formKeys[2],
-          activityLevel: _activityLevel,
-          onActivityChanged: (value) => setState(() => _activityLevel = value),
-        );
-    }
-  }
-}
-
-class _StepIndicator extends StatelessWidget {
-  const _StepIndicator({
-    required this.currentStep,
-    required this.labels,
-  });
-
-  final int currentStep;
-  final List<String> labels;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (var i = 0; i < labels.length; i++) ...[
-          if (i > 0)
-            Expanded(
-              child: Container(
-                height: 2,
-                margin: const EdgeInsets.only(left: 6, right: 6, bottom: 18),
-                color: i <= currentStep
-                    ? AppColors.accentOf(context)
-                    : AppColors.border(context),
-              ),
-            ),
-          Column(
-            children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i <= currentStep
+  Widget _choiceStep<T>({
+    required List<T> options,
+    required T? selected,
+    required String Function(T value) labelOf,
+    required ValueChanged<T> onSelected,
+  }) {
+    return ListView.separated(
+      padding: EdgeInsets.zero,
+      itemCount: options.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
+      itemBuilder: (context, index) {
+        final value = options[index];
+        final isSelected = value == selected;
+        return Material(
+          color: isSelected
+              ? AppColors.accentOf(context).withValues(alpha: 0.16)
+              : AppColors.component(context),
+          borderRadius: AppRadii.md,
+          child: InkWell(
+            onTap: _loading ? null : () => onSelected(value),
+            borderRadius: AppRadii.md,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              decoration: BoxDecoration(
+                borderRadius: AppRadii.md,
+                border: Border.all(
+                  color: isSelected
                       ? AppColors.accentOf(context)
                       : AppColors.border(context),
+                  width: isSelected ? 1.5 : 1,
                 ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                labels[i],
+              child: Text(
+                labelOf(value),
                 style: TextStyle(
-                  fontSize: AppResponsive.font(context, base: 12, min: 11),
-                  fontWeight:
-                      i == currentStep ? FontWeight.w700 : FontWeight.w500,
-                  color: i <= currentStep
-                      ? AppColors.textPrimary(context)
-                      : AppColors.textSecondary(context),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary(context),
                 ),
               ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _FirstStepForm extends StatelessWidget {
-  const _FirstStepForm({
-    required this.formKey,
-    required this.nameController,
-    required this.usernameController,
-    required this.birthDateController,
-  });
-
-  final GlobalKey<FormState> formKey;
-  final TextEditingController nameController;
-  final TextEditingController usernameController;
-  final TextEditingController birthDateController;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Form(
-      key: formKey,
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: Column(
-        children: [
-          TextFormField(
-            controller: nameController,
-            style: authFieldTextStyle(context),
-            textInputAction: TextInputAction.next,
-            textCapitalization: TextCapitalization.words,
-            decoration: authInputDecoration(
-              context,
-              hint: l10n.signUpNameHint,
-              icon: Icons.drive_file_rename_outline,
             ),
-            validator: (value) => CreateUserValidators.names(value, l10n),
           ),
-          const SizedBox(height: 14),
-          TextFormField(
-            controller: usernameController,
-            style: authFieldTextStyle(context),
-            textInputAction: TextInputAction.next,
-            autocorrect: false,
-            enableSuggestions: false,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9._@]')),
-              TextInputFormatter.withFunction((oldValue, newValue) {
-                final text = newValue.text.toLowerCase();
-                return newValue.copyWith(
-                  text: text,
-                  selection: TextSelection.collapsed(offset: text.length),
-                );
-              }),
-            ],
-            decoration: authInputDecoration(
-              context,
-              hint: l10n.signUpUsernameHint,
-              icon: Icons.alternate_email_rounded,
-            ),
-            validator: (value) => CreateUserValidators.username(value, l10n),
-          ),
-          const SizedBox(height: 14),
-          TextFormField(
-            controller: birthDateController,
-            style: authFieldTextStyle(context),
-            readOnly: true,
-            keyboardType: TextInputType.none,
-            decoration: authInputDecoration(
-              context,
-              hint: l10n.signUpBirthHint,
-              icon: Icons.calendar_month,
-            ),
-            validator: (value) => CreateUserValidators.age(value, l10n),
-            onTap: () async {
-              final now = DateTime.now();
-              final pickedDate = await showDatePicker(
-                context: context,
-                firstDate: DateTime(1900),
-                lastDate: now,
-                initialDate: DateTime(now.year - 18),
-              );
-
-              if (pickedDate != null) {
-                birthDateController.text = DateFormatters.formatDate(pickedDate);
-              }
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SecondStepForm extends StatelessWidget {
-  const _SecondStepForm({
-    required this.formKey,
-    required this.heightController,
-    required this.weightController,
-    required this.gender,
-    required this.onGenderChanged,
-  });
-
-  final GlobalKey<FormState> formKey;
-  final TextEditingController heightController;
-  final TextEditingController weightController;
-  final Gender? gender;
-  final ValueChanged<Gender?> onGenderChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final stackMetrics = AppResponsive.widthOf(context) < 400;
-
-    final heightField = TextFormField(
-      controller: heightController,
-      style: authFieldTextStyle(context),
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-      ],
-      decoration: authInputDecoration(
-        context,
-        hint: l10n.signUpHeightHint,
-        icon: Icons.height_rounded,
-      ),
-      validator: (value) => CreateUserValidators.height(value, l10n),
-    );
-
-    final weightField = TextFormField(
-      controller: weightController,
-      style: authFieldTextStyle(context),
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-      ],
-      decoration: authInputDecoration(
-        context,
-        hint: l10n.signUpWeightHint,
-        icon: Icons.scale,
-      ),
-      validator: (value) => CreateUserValidators.weight(value, l10n),
-    );
-
-    return Form(
-      key: formKey,
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: Column(
-        children: [
-          DropdownButtonFormField<Gender>(
-            key: ValueKey(gender),
-            initialValue: gender,
-            isExpanded: true,
-            style: authFieldTextStyle(context),
-            dropdownColor: AppColors.surfaceSecondary(context),
-            iconEnabledColor: AppColors.accentOf(context),
-            decoration: authInputDecoration(
-              context,
-              hint: l10n.signUpGenderHint,
-              icon: Icons.person_outline,
-            ),
-            items: Gender.values
-                .map(
-                  (g) => DropdownMenuItem(
-                    value: g,
-                    child: Text(
-                      g.label(l10n),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                )
-                .toList(),
-            onChanged: onGenderChanged,
-            validator: (value) => CreateUserValidators.gender(value, l10n),
-          ),
-          const SizedBox(height: 14),
-          if (stackMetrics) ...[
-            heightField,
-            const SizedBox(height: 14),
-            weightField,
-          ] else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: heightField),
-                const SizedBox(width: 12),
-                Expanded(child: weightField),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ThirdStepForm extends StatelessWidget {
-  const _ThirdStepForm({
-    required this.formKey,
-    required this.activityLevel,
-    required this.onActivityChanged,
-  });
-
-  final GlobalKey<FormState> formKey;
-  final ActivityLevel? activityLevel;
-  final ValueChanged<ActivityLevel?> onActivityChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Form(
-      key: formKey,
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: DropdownButtonFormField<ActivityLevel>(
-        key: ValueKey(activityLevel),
-        initialValue: activityLevel,
-        isExpanded: true,
-        style: authFieldTextStyle(context),
-        dropdownColor: AppColors.surfaceSecondary(context),
-        iconEnabledColor: AppColors.accentOf(context),
-        decoration: authInputDecoration(
-          context,
-          hint: l10n.signUpActivityHint,
-          icon: Icons.directions_run,
-        ),
-        items: ActivityLevel.values
-            .map(
-              (level) => DropdownMenuItem(
-                value: level,
-                child: Text(
-                  level.label(l10n),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            )
-            .toList(),
-        selectedItemBuilder: (context) {
-          return ActivityLevel.values
-              .map(
-                (level) => Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    level.label(l10n),
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 1,
-                  ),
-                ),
-              )
-              .toList();
-        },
-        onChanged: onActivityChanged,
-        validator: (value) => CreateUserValidators.activityLevel(value, l10n),
-      ),
+        );
+      },
     );
   }
 }

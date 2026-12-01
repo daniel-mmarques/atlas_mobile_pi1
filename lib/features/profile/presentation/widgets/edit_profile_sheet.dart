@@ -217,11 +217,12 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 child: ListView(
                   controller: scrollController,
-                  padding: const EdgeInsets.fromLTRB(
+                  padding: EdgeInsets.fromLTRB(
                     AppSpacing.sheetPaddingH,
                     AppSpacing.sm,
                     AppSpacing.sheetPaddingH,
-                    AppSpacing.sheetPaddingB,
+                    AppSpacing.sheetPaddingB +
+                        MediaQuery.viewInsetsOf(context).bottom,
                   ),
                   children: [
                     Center(

@@ -5,12 +5,14 @@ import 'package:atlas_mobile_pi1/core/theme/app_radii.dart';
 import 'package:atlas_mobile_pi1/core/theme/app_spacing.dart';
 import 'package:atlas_mobile_pi1/core/theme/app_typography.dart';
 import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/create_routine_controller.dart';
+import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/steps/routine_exercise_page.dart';
 import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/widgets/exercise_library_sheet.dart';
 import 'package:atlas_mobile_pi1/services/workout_service.dart';
 import 'package:atlas_mobile_pi1/ui/components/app_action_button.dart';
 import 'package:atlas_mobile_pi1/ui/components/atlas_sheet.dart';
 import 'package:atlas_mobile_pi1/ui/components/atlas_sheet_chrome.dart';
 import 'package:atlas_mobile_pi1/ui/components/platinum_icon_button.dart';
+import 'package:atlas_mobile_pi1/ui/components/slide_to_start_action.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -52,7 +54,6 @@ class RoutineBuilderStep extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.routineSaved)),
     );
-    onClosed();
   }
 
   Future<void> _start(BuildContext context) async {
@@ -238,22 +239,24 @@ class RoutineBuilderStep extends StatelessWidget {
     );
   }
 
-  Future<void> _pickDefaultRest(BuildContext context) async {
-    final controller = context.read<CreateRoutineController>();
-    final l10n = context.l10n;
-    const options = <Duration>[
-      Duration(seconds: 30),
-      Duration(seconds: 45),
-      Duration(seconds: 60),
-      Duration(seconds: 90),
-      Duration(seconds: 120),
-      Duration(seconds: 150),
-      Duration(seconds: 180),
-      Duration(seconds: 240),
-      Duration(seconds: 300),
-    ];
+  static const restDurationOptions = <Duration>[
+    Duration(seconds: 30),
+    Duration(seconds: 45),
+    Duration(seconds: 60),
+    Duration(seconds: 90),
+    Duration(seconds: 120),
+    Duration(seconds: 150),
+    Duration(seconds: 180),
+    Duration(seconds: 240),
+    Duration(seconds: 300),
+  ];
 
-    final selected = await showAtlasSheet<Duration>(
+  static Future<Duration?> pickRestDuration(
+    BuildContext context, {
+    required String title,
+    required Duration current,
+  }) {
+    return showAtlasSheet<Duration>(
       context: context,
       isScrollControlled: false,
       builder: (sheetContext) {
@@ -263,27 +266,43 @@ class RoutineBuilderStep extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               AtlasSheetChrome(
-                title: l10n.routineDefaultRestTitle,
+                title: title,
                 onNav: () => Navigator.of(sheetContext).maybePop(),
                 isDismiss: true,
               ),
-              for (final option in options)
-                ListTile(
-                  title: Text(formatRest(option)),
-                  trailing: option == controller.defaultRest
-                      ? Icon(Icons.check, color: primary)
-                      : null,
-                  onTap: () => Navigator.of(sheetContext).pop(option),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final option in restDurationOptions)
+                      ListTile(
+                        title: Text(formatRest(option)),
+                        trailing: option == current
+                            ? Icon(Icons.check, color: primary)
+                            : null,
+                        onTap: () => Navigator.of(sheetContext).pop(option),
+                      ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
                 ),
-              const SizedBox(height: AppSpacing.sm),
+              ),
             ],
           ),
         );
       },
     );
+  }
+
+  Future<void> _pickDefaultRest(BuildContext context) async {
+    final controller = context.read<CreateRoutineController>();
+    final selected = await pickRestDuration(
+      context,
+      title: context.l10n.routineDefaultRestTitle,
+      current: controller.defaultRest,
+    );
 
     if (selected == null || !context.mounted) return;
-    controller.setDefaultRest(selected);
+    controller.setDefaultRest(selected, applyToAll: false);
   }
 
   Future<void> _persistAndClose(BuildContext context) async {
@@ -296,13 +315,33 @@ class RoutineBuilderStep extends StatelessWidget {
     if (context.mounted) onClosed();
   }
 
+  Future<void> _openExercise(BuildContext context, int index) async {
+    final controller = context.read<CreateRoutineController>();
+    controller.openExercise(index);
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider<CreateRoutineController>.value(
+          value: controller,
+          child: Scaffold(
+            body: SafeArea(
+              child: RoutineExercisePage(exerciseIndex: index),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!context.mounted) return;
+    controller.closeExercise();
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<CreateRoutineController>();
     final l10n = context.l10n;
     final secondary = AppColors.textSecondary(context);
     const contentBottomPadding = AppSpacing.sheetPaddingB + AppSpacing.lg;
-    const actionsBottomPadding = AppSpacing.sheetPaddingB;
+    final actionsBottomPadding =
+        AppSpacing.sm + MediaQuery.viewInsetsOf(context).bottom;
 
     return PopScope(
       canPop: false,
@@ -325,27 +364,25 @@ class RoutineBuilderStep extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Expanded(
-                      child: Text(
-                        controller.name.trim().isEmpty
-                            ? l10n.routine
-                            : controller.name,
-                        style: AppTypography.sheetTitle(context),
-                      ),
+                    AtlasSheetNavIcon(
+                      onPressed: () => _persistAndClose(context),
+                      isDismiss: false,
                     ),
+                    const Spacer(),
                     AppIconButton(
                       icon: Icons.tune_rounded,
                       onPressed: () => _openPreferences(context),
                       iconSize: AppSpacing.iconMd,
                     ),
-                    const SizedBox(width: AppSpacing.xs),
-                    AtlasSheetNavIcon(
-                      onPressed: () => _persistAndClose(context),
-                      isDismiss: true,
-                    ),
                   ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  controller.name.trim().isEmpty
+                      ? l10n.routine
+                      : controller.name,
+                  style: AppTypography.sheetTitle(context),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
@@ -366,17 +403,16 @@ class RoutineBuilderStep extends StatelessWidget {
               0,
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
               children: [
+                AtlasSheetNavIcon(
+                  onPressed: () => _persistAndClose(context),
+                  isDismiss: false,
+                ),
+                const Spacer(),
                 AppIconButton(
                   icon: Icons.tune_rounded,
                   onPressed: () => _openPreferences(context),
                   iconSize: AppSpacing.iconMd,
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                AtlasSheetNavIcon(
-                  onPressed: () => _persistAndClose(context),
-                  isDismiss: true,
                 ),
               ],
             ),
@@ -435,7 +471,7 @@ class RoutineBuilderStep extends StatelessWidget {
                   if (exercise.bodyPart.isNotEmpty) exercise.bodyPart,
                 ].join(' · '),
                 rest: exercise.rest,
-                onOpen: () => controller.openExercise(i),
+                onOpen: () => _openExercise(context, i),
                 onRemove: () => controller.removeExercise(i),
               );
             },
@@ -448,34 +484,42 @@ class RoutineBuilderStep extends StatelessWidget {
             AppSpacing.sheetPaddingH,
             actionsBottomPadding,
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: AppActionButton(
-                  label: l10n.routineStart,
-                  icon: Icons.play_arrow_rounded,
-                  bold: true,
-                  height: AppSpacing.buttonHeightLg,
-                  borderRadius: AppRadii.sheetButton,
-                  onTap: (!controller.saving && controller.canStart)
-                      ? () => _start(context)
-                      : null,
+          child: controller.showStartSlide
+              ? SlideToStartAction(
+                  text: l10n.routineStart,
+                  borderRadius: 50,
+                  outerColor: AppColors.accentOf(context),
+                  textStyle: TextStyle(
+                    color: AppColors.onAccentOf(context),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  sliderButtonIcon: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: AppColors.accentOf(context),
+                  ),
+                  onSubmit: controller.saving ? null : () => _start(context),
+                )
+              : Align(
+                  alignment: Alignment.centerRight,
+                  child: AppActionButton(
+                    label: controller.saving ? '…' : l10n.save,
+                    icon: Icons.save_outlined,
+                    bold: true,
+                    shrinkWrap: true,
+                    size: AppActionButtonSize.lg,
+                    borderRadius: AppRadii.pill,
+                    color: controller.saving || !controller.canSave
+                        ? null
+                        : AppColors.white,
+                    foregroundColor: controller.saving || !controller.canSave
+                        ? null
+                        : AppColors.lightTextPrimary,
+                    onTap: (!controller.saving && controller.canSave)
+                        ? () => _saveOnly(context)
+                        : null,
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: AppActionButton(
-                  label: controller.saving ? '…' : l10n.save,
-                  icon: Icons.save_outlined,
-                  bold: true,
-                  emphasized: true,
-                  height: AppSpacing.buttonHeightLg,
-                  borderRadius: AppRadii.sheetButton,
-                  onTap: controller.saving ? null : () => _saveOnly(context),
-                ),
-              ),
-            ],
-          ),
         ),
       ],
       ),
@@ -626,6 +670,9 @@ class _ExerciseTile extends StatelessWidget {
                   ? Image.network(
                       imageUrl,
                       fit: BoxFit.cover,
+                      cacheWidth: 96,
+                      cacheHeight: 96,
+                      filterQuality: FilterQuality.low,
                       errorBuilder: (_, _, _) => ColoredBox(
                         color: AppColors.component(context),
                         child: Icon(Icons.fitness_center, color: primary),

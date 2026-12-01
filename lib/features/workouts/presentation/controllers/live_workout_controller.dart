@@ -1,11 +1,9 @@
 import 'dart:async';
 
-import 'package:atlas_mobile_pi1/features/feed/data/posts_repository.dart';
 import 'package:atlas_mobile_pi1/features/workouts/domain/entities/exercise.dart';
 import 'package:atlas_mobile_pi1/features/workouts/domain/entities/workout.dart';
 import 'package:atlas_mobile_pi1/features/workouts/domain/entities/workout_set.dart';
 import 'package:atlas_mobile_pi1/features/workouts/domain/enums/set_type.dart';
-import 'package:atlas_mobile_pi1/services/auth_service.dart';
 import 'package:atlas_mobile_pi1/services/workout_service.dart';
 import 'package:flutter/foundation.dart';
 
@@ -13,8 +11,6 @@ class LiveWorkoutController extends ChangeNotifier {
   LiveWorkoutController({
     required Workout workout,
     required this.workoutService,
-    required this.postsRepository,
-    required this.authService,
   }) : workout = workout.copyWith(
           startedAt: workout.startedAt ?? DateTime.now(),
         ) {
@@ -24,8 +20,6 @@ class LiveWorkoutController extends ChangeNotifier {
 
   Workout workout;
   final WorkoutService workoutService;
-  final PostsRepository postsRepository;
-  final AuthService authService;
 
   late DateTime _startTime;
   final ValueNotifier<Duration> elapsed = ValueNotifier(Duration.zero);
@@ -58,7 +52,7 @@ class LiveWorkoutController extends ChangeNotifier {
       await workoutService.saveWorkout(workout);
       _persistDirty = false;
     } catch (e) {
-      debugPrint('Error persisting workout: $e');
+      if (kDebugMode) debugPrint('Error persisting workout: $e');
     }
   }
 
@@ -230,22 +224,9 @@ class LiveWorkoutController extends ChangeNotifier {
 
     try {
       await _flushPersist();
-      final finished = await workoutService.finishWorkout(workout);
-      workout = finished;
-
-      final uid = authService.user?.uid;
-      if (uid != null && finished.isPublic) {
-        await postsRepository.createPostFromWorkout(
-          userId: uid,
-          userName: authService.appUser?.name ?? 'Atleta',
-          username: authService.appUser?.username ?? '',
-          workoutName: finished.name,
-          volume: finished.volume,
-          isPublic: true,
-        );
-      }
+      workout = await workoutService.finishWorkout(workout);
     } catch (e) {
-      debugPrint('Error finishing workout: $e');
+      if (kDebugMode) debugPrint('Error finishing workout: $e');
       rethrow;
     } finally {
       _isSaving = false;
@@ -261,7 +242,7 @@ class LiveWorkoutController extends ChangeNotifier {
     try {
       await workoutService.deleteWorkout(workout.id);
     } catch (e) {
-      debugPrint('Error discarding workout: $e');
+      if (kDebugMode) debugPrint('Error discarding workout: $e');
     }
   }
 

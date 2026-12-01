@@ -377,7 +377,8 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
                 AppSpacing.sheetPaddingH,
                 AppSpacing.sm,
                 AppSpacing.sheetPaddingH,
-                AppSpacing.sheetPaddingB,
+                AppSpacing.sheetPaddingB +
+                    MediaQuery.viewInsetsOf(context).bottom,
               ),
               child: AppActionButton.sheet(
                 label: l10n.save,
@@ -575,6 +576,9 @@ class _ExerciseThumb extends StatelessWidget {
             : Image.network(
                 url,
                 fit: BoxFit.cover,
+                cacheWidth: 112,
+                cacheHeight: 112,
+                filterQuality: FilterQuality.low,
                 errorBuilder: (_, _, _) => ColoredBox(
                   color: AppColors.component(context),
                   child: const Icon(Icons.fitness_center),

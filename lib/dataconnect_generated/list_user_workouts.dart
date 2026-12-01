@@ -2,35 +2,23 @@ part of 'atlas.dart';
 
 class ListUserWorkoutsVariablesBuilder {
   String userId;
-  final Optional<int> _limit = Optional.optional(nativeFromJson, nativeToJson);
+  Optional<int> _limit = Optional.optional(nativeFromJson, nativeToJson);
 
-  final FirebaseDataConnect _dataConnect;
-  ListUserWorkoutsVariablesBuilder limit(int? t) {
-    _limit.value = t;
-    return this;
+  final FirebaseDataConnect _dataConnect;  ListUserWorkoutsVariablesBuilder limit(int? t) {
+   _limit.value = t;
+   return this;
   }
 
-  ListUserWorkoutsVariablesBuilder(this._dataConnect, {required this.userId});
-  Deserializer<ListUserWorkoutsData> dataDeserializer = (dynamic json) =>
-      ListUserWorkoutsData.fromJson(jsonDecode(json));
-  Serializer<ListUserWorkoutsVariables> varsSerializer =
-      (ListUserWorkoutsVariables vars) => jsonEncode(vars.toJson());
-  Future<QueryResult<ListUserWorkoutsData, ListUserWorkoutsVariables>>
-  execute() {
+  ListUserWorkoutsVariablesBuilder(this._dataConnect, {required  this.userId,});
+  Deserializer<ListUserWorkoutsData> dataDeserializer = (dynamic json)  => ListUserWorkoutsData.fromJson(jsonDecode(json));
+  Serializer<ListUserWorkoutsVariables> varsSerializer = (ListUserWorkoutsVariables vars) => jsonEncode(vars.toJson());
+  Future<QueryResult<ListUserWorkoutsData, ListUserWorkoutsVariables>> execute() {
     return ref().execute();
   }
 
   QueryRef<ListUserWorkoutsData, ListUserWorkoutsVariables> ref() {
-    ListUserWorkoutsVariables vars = ListUserWorkoutsVariables(
-      userId: userId,
-      limit: _limit,
-    );
-    return _dataConnect.query(
-      "ListUserWorkouts",
-      dataDeserializer,
-      varsSerializer,
-      vars,
-    );
+    ListUserWorkoutsVariables vars= ListUserWorkoutsVariables(userId: userId,limit: _limit,);
+    return _dataConnect.query("ListUserWorkouts", dataDeserializer, varsSerializer, vars);
   }
 }
 
@@ -47,66 +35,45 @@ class ListUserWorkoutsWorkouts {
   final String? assignedByCoachId;
   final int source;
   final String? templateId;
-  ListUserWorkoutsWorkouts.fromJson(dynamic json)
-    : id = nativeFromJson<String>(json['id']),
-      user = ListUserWorkoutsWorkoutsUser.fromJson(json['user']),
-      name = nativeFromJson<String>(json['name']),
-      startedAt = json['startedAt'] == null
-          ? null
-          : Timestamp.fromJson(json['startedAt']),
-      finishedAt = json['finishedAt'] == null
-          ? null
-          : Timestamp.fromJson(json['finishedAt']),
-      exercisesJson = json['exercisesJson'] == null
-          ? null
-          : AnyValue.fromJson(json['exercisesJson']),
-      volume = nativeFromJson<int>(json['volume']),
-      isPublic = nativeFromJson<bool>(json['isPublic']),
-      assignedByCoachId = json['assignedByCoachId'] == null
-          ? null
-          : nativeFromJson<String>(json['assignedByCoachId']),
-      source = nativeFromJson<int>(json['source']),
-      templateId = json['templateId'] == null
-          ? null
-          : nativeFromJson<String>(json['templateId']);
+  ListUserWorkoutsWorkouts.fromJson(dynamic json):
+  
+  id = nativeFromJson<String>(json['id']),
+  user = ListUserWorkoutsWorkoutsUser.fromJson(json['user']),
+  name = nativeFromJson<String>(json['name']),
+  startedAt = json['startedAt'] == null ? null : Timestamp.fromJson(json['startedAt']),
+  finishedAt = json['finishedAt'] == null ? null : Timestamp.fromJson(json['finishedAt']),
+  exercisesJson = json['exercisesJson'] == null ? null : AnyValue.fromJson(json['exercisesJson']),
+  volume = nativeFromJson<int>(json['volume']),
+  isPublic = nativeFromJson<bool>(json['isPublic']),
+  assignedByCoachId = json['assignedByCoachId'] == null ? null : nativeFromJson<String>(json['assignedByCoachId']),
+  source = nativeFromJson<int>(json['source']),
+  templateId = json['templateId'] == null ? null : nativeFromJson<String>(json['templateId']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
-    final ListUserWorkoutsWorkouts otherTyped =
-        other as ListUserWorkoutsWorkouts;
-    return id == otherTyped.id &&
-        user == otherTyped.user &&
-        name == otherTyped.name &&
-        startedAt == otherTyped.startedAt &&
-        finishedAt == otherTyped.finishedAt &&
-        exercisesJson == otherTyped.exercisesJson &&
-        volume == otherTyped.volume &&
-        isPublic == otherTyped.isPublic &&
-        assignedByCoachId == otherTyped.assignedByCoachId &&
-        source == otherTyped.source &&
-        templateId == otherTyped.templateId;
+    final ListUserWorkoutsWorkouts otherTyped = other as ListUserWorkoutsWorkouts;
+    return id == otherTyped.id && 
+    user == otherTyped.user && 
+    name == otherTyped.name && 
+    startedAt == otherTyped.startedAt && 
+    finishedAt == otherTyped.finishedAt && 
+    exercisesJson == otherTyped.exercisesJson && 
+    volume == otherTyped.volume && 
+    isPublic == otherTyped.isPublic && 
+    assignedByCoachId == otherTyped.assignedByCoachId && 
+    source == otherTyped.source && 
+    templateId == otherTyped.templateId;
+    
   }
-
   @override
-  int get hashCode => Object.hashAll([
-    id.hashCode,
-    user.hashCode,
-    name.hashCode,
-    startedAt.hashCode,
-    finishedAt.hashCode,
-    exercisesJson.hashCode,
-    volume.hashCode,
-    isPublic.hashCode,
-    assignedByCoachId.hashCode,
-    source.hashCode,
-    templateId.hashCode,
-  ]);
+  int get hashCode => Object.hashAll([id.hashCode, user.hashCode, name.hashCode, startedAt.hashCode, finishedAt.hashCode, exercisesJson.hashCode, volume.hashCode, isPublic.hashCode, assignedByCoachId.hashCode, source.hashCode, templateId.hashCode]);
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -134,7 +101,7 @@ class ListUserWorkoutsWorkouts {
     return json;
   }
 
-  const ListUserWorkoutsWorkouts({
+  ListUserWorkoutsWorkouts({
     required this.id,
     required this.user,
     required this.name,
@@ -152,24 +119,25 @@ class ListUserWorkoutsWorkouts {
 @immutable
 class ListUserWorkoutsWorkoutsUser {
   final String id;
-  ListUserWorkoutsWorkoutsUser.fromJson(dynamic json)
-    : id = nativeFromJson<String>(json['id']);
+  ListUserWorkoutsWorkoutsUser.fromJson(dynamic json):
+  
+  id = nativeFromJson<String>(json['id']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
-    final ListUserWorkoutsWorkoutsUser otherTyped =
-        other as ListUserWorkoutsWorkoutsUser;
+    final ListUserWorkoutsWorkoutsUser otherTyped = other as ListUserWorkoutsWorkoutsUser;
     return id == otherTyped.id;
+    
   }
-
   @override
   int get hashCode => id.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -177,31 +145,35 @@ class ListUserWorkoutsWorkoutsUser {
     return json;
   }
 
-  const ListUserWorkoutsWorkoutsUser({required this.id});
+  ListUserWorkoutsWorkoutsUser({
+    required this.id,
+  });
 }
 
 @immutable
 class ListUserWorkoutsData {
   final List<ListUserWorkoutsWorkouts> workouts;
-  ListUserWorkoutsData.fromJson(dynamic json)
-    : workouts = (json['workouts'] as List<dynamic>)
-          .map((e) => ListUserWorkoutsWorkouts.fromJson(e))
-          .toList();
+  ListUserWorkoutsData.fromJson(dynamic json):
+  
+  workouts = (json['workouts'] as List<dynamic>)
+        .map((e) => ListUserWorkoutsWorkouts.fromJson(e))
+        .toList();
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
     final ListUserWorkoutsData otherTyped = other as ListUserWorkoutsData;
     return workouts == otherTyped.workouts;
+    
   }
-
   @override
   int get hashCode => workouts.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -209,48 +181,56 @@ class ListUserWorkoutsData {
     return json;
   }
 
-  const ListUserWorkoutsData({required this.workouts});
+  ListUserWorkoutsData({
+    required this.workouts,
+  });
 }
 
 @immutable
 class ListUserWorkoutsVariables {
   final String userId;
-  late final Optional<int> limit;
-  @Deprecated(
-    'fromJson is deprecated for Variable classes as they are no longer required for deserialization.',
-  )
-  ListUserWorkoutsVariables.fromJson(Map<String, dynamic> json)
-    : userId = nativeFromJson<String>(json['userId']) {
+  late final Optional<int>limit;
+  @Deprecated('fromJson is deprecated for Variable classes as they are no longer required for deserialization.')
+  ListUserWorkoutsVariables.fromJson(Map<String, dynamic> json):
+  
+  userId = nativeFromJson<String>(json['userId']) {
+  
+  
+  
     limit = Optional.optional(nativeFromJson, nativeToJson);
-    limit.value = json['limit'] == null
-        ? null
-        : nativeFromJson<int>(json['limit']);
+    limit.value = json['limit'] == null ? null : nativeFromJson<int>(json['limit']);
+  
   }
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
-    final ListUserWorkoutsVariables otherTyped =
-        other as ListUserWorkoutsVariables;
-    return userId == otherTyped.userId && limit == otherTyped.limit;
+    final ListUserWorkoutsVariables otherTyped = other as ListUserWorkoutsVariables;
+    return userId == otherTyped.userId && 
+    limit == otherTyped.limit;
+    
   }
-
   @override
   int get hashCode => Object.hashAll([userId.hashCode, limit.hashCode]);
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
     json['userId'] = nativeToJson<String>(userId);
-    if (limit.state == OptionalState.set) {
+    if(limit.state == OptionalState.set) {
       json['limit'] = limit.toJson();
     }
     return json;
   }
 
-  ListUserWorkoutsVariables({required this.userId, required this.limit});
+  ListUserWorkoutsVariables({
+    required this.userId,
+    required this.limit,
+  });
 }
+

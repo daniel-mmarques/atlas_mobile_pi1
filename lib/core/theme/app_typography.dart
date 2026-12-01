@@ -1,10 +1,28 @@
 import 'package:atlas_mobile_pi1/core/theme/app_colors.dart';
 import 'package:atlas_mobile_pi1/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-/// Tipografia do Atlas (Inter; letter-spacing negativo em títulos).
+/// Tipografia do Atlas (Inter empacotada em assets; letter-spacing negativo em títulos).
 abstract class AppTypography {
+  static const fontFamily = 'Inter';
+
+  static TextStyle _inter({
+    required double fontSize,
+    required FontWeight fontWeight,
+    required Color color,
+    double? letterSpacing,
+    double? height,
+  }) {
+    return TextStyle(
+      fontFamily: fontFamily,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      letterSpacing: letterSpacing,
+      height: height,
+    );
+  }
+
   static TextTheme textTheme(Brightness brightness) {
     final primary = brightness == Brightness.dark
         ? AppColors.darkTextPrimary
@@ -20,7 +38,11 @@ abstract class AppTypography {
   }
 
   static TextTheme _build(Color primary, Color secondary) {
-    final base = GoogleFonts.interTextTheme();
+    final base = ThemeData(fontFamily: fontFamily).textTheme.apply(
+          fontFamily: fontFamily,
+          bodyColor: primary,
+          displayColor: primary,
+        );
 
     return base.copyWith(
       displayLarge: base.displayLarge?.copyWith(
@@ -107,7 +129,7 @@ abstract class AppTypography {
 
   /// Métrica grande (valores numéricos em destaque).
   static TextStyle metric(BuildContext context, {double size = 28}) {
-    return GoogleFonts.inter(
+    return _inter(
       fontSize: size,
       fontWeight: FontWeight.w700,
       letterSpacing: -0.5,
@@ -118,7 +140,7 @@ abstract class AppTypography {
 
   /// Título das abas principais e sheets (Home, Workouts, Settings…).
   static TextStyle shellTitle(BuildContext context) {
-    return GoogleFonts.inter(
+    return _inter(
       fontSize: 28,
       fontWeight: FontWeight.w800,
       letterSpacing: -0.8,
@@ -131,7 +153,7 @@ abstract class AppTypography {
   static TextStyle sheetTitle(BuildContext context) => shellTitle(context);
 
   static TextStyle pageTitle(BuildContext context) {
-    return GoogleFonts.inter(
+    return _inter(
       fontSize: 24,
       fontWeight: FontWeight.w600,
       letterSpacing: -0.3,
@@ -140,7 +162,7 @@ abstract class AppTypography {
   }
 
   static TextStyle sectionTitle(BuildContext context) {
-    return GoogleFonts.inter(
+    return _inter(
       fontSize: 18,
       fontWeight: FontWeight.w600,
       letterSpacing: -0.2,
@@ -149,7 +171,7 @@ abstract class AppTypography {
   }
 
   static TextStyle cardTitle(BuildContext context) {
-    return GoogleFonts.inter(
+    return _inter(
       fontSize: 22,
       fontWeight: FontWeight.w700,
       letterSpacing: -0.4,
@@ -159,7 +181,7 @@ abstract class AppTypography {
   }
 
   static TextStyle meta(BuildContext context) {
-    return GoogleFonts.inter(
+    return _inter(
       fontSize: 13,
       fontWeight: FontWeight.w400,
       color: AppColors.textSecondary(context),
@@ -167,7 +189,7 @@ abstract class AppTypography {
   }
 
   static TextStyle body(BuildContext context) {
-    return GoogleFonts.inter(
+    return _inter(
       fontSize: 16,
       fontWeight: FontWeight.w400,
       height: 1.4,
@@ -176,7 +198,7 @@ abstract class AppTypography {
   }
 
   static TextStyle caption(BuildContext context) {
-    return GoogleFonts.inter(
+    return _inter(
       fontSize: 12,
       fontWeight: FontWeight.w500,
       color: AppColors.textSecondary(context),

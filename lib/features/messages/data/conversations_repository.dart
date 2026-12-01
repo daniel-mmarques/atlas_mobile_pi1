@@ -71,8 +71,6 @@ class ConversationsRepositoryImpl implements ConversationsRepository {
   static const generalId = 'general';
   static const generalTtl = Duration(hours: 48);
 
-  Conversation? _cachedGeneral;
-
   ConversationParticipant _participant(AppUser user) => ConversationParticipant(
         userId: user.id,
         name: user.name ?? user.email,
@@ -217,16 +215,14 @@ class ConversationsRepositoryImpl implements ConversationsRepository {
   }
 
   Future<Conversation> _loadGeneralConversation(String userId) async {
-    if (_cachedGeneral != null) return _cachedGeneral!;
     try {
       final snap = await getConversation(generalId);
-      if (snap != null) {
-        _cachedGeneral = snap;
-        return snap;
-      }
+      if (snap != null) return snap;
+      await ensureGeneralConversation();
+      final created = await getConversation(generalId);
+      if (created != null) return created;
     } catch (_) {}
-    _cachedGeneral = Conversation.generalPlaceholder();
-    return _cachedGeneral!;
+    return Conversation.generalPlaceholder();
   }
 
   @override
@@ -465,10 +461,8 @@ class ConversationsRepositoryImpl implements ConversationsRepository {
     if (q.startsWith('@')) q = q.substring(1);
     if (q.isEmpty) return [];
 
-    final end = '$q\uf8ff';
-    final byUsername =
-        await _dc.searchUsersByUsername(q: q, end: end).execute();
-    final byName = await _dc.searchUsersByName(q: q, end: end).execute();
+    final byUsername = await _dc.searchUsersByUsername(q: q).execute();
+    final byName = await _dc.searchUsersByName(q: q).execute();
 
     final seen = <String>{};
     final results = <AppUser>[];
@@ -510,8 +504,7 @@ class ConversationsRepositoryImpl implements ConversationsRepository {
   Future<List<Conversation>> searchCommunities(String query) async {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return [];
-    final end = '$q\uf8ff';
-    final result = await _dc.searchCommunities(q: q, end: end).execute();
+    final result = await _dc.searchCommunities(q: q).execute();
     return result.data.conversations
         .map(
           (c) => _mapConversation(

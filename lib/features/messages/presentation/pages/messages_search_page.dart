@@ -22,6 +22,8 @@ class _MessagesSearchPageState extends State<MessagesSearchPage> {
   List<AppUser> _users = [];
   List<Conversation> _communities = [];
   bool _loading = false;
+  String? _error;
+  int _searchGen = 0;
 
   @override
   void dispose() {
@@ -31,15 +33,20 @@ class _MessagesSearchPageState extends State<MessagesSearchPage> {
 
   Future<void> _search(String query) async {
     final q = query.trim();
+    final gen = ++_searchGen;
     if (q.isEmpty) {
       setState(() {
         _users = [];
         _communities = [];
+        _error = null;
       });
       return;
     }
 
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final auth = context.read<AuthService>();
       final repo = context.read<ConversationsRepository>();
@@ -48,13 +55,21 @@ class _MessagesSearchPageState extends State<MessagesSearchPage> {
         excludeUid: auth.user?.uid,
       );
       final communities = await repo.searchCommunities(q);
-      if (!mounted) return;
+      if (!mounted || gen != _searchGen) return;
       setState(() {
         _users = users;
         _communities = communities;
+        _error = null;
+      });
+    } catch (_) {
+      if (!mounted || gen != _searchGen) return;
+      setState(() {
+        _users = [];
+        _communities = [];
+        _error = context.l10n.errorGeneric;
       });
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && gen == _searchGen) setState(() => _loading = false);
     }
   }
 
@@ -161,7 +176,16 @@ class _MessagesSearchPageState extends State<MessagesSearchPage> {
                     ),
                   ),
                 ],
-                if (!_loading &&
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      _error!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: AppColors.textSecondary(context)),
+                    ),
+                  )
+                else if (!_loading &&
                     _controller.text.trim().isNotEmpty &&
                     _users.isEmpty &&
                     _communities.isEmpty)

@@ -1,18 +1,37 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:math';
 
 import 'package:atlas_mobile_pi1/core/errors/auth_exception.dart';
 import 'package:atlas_mobile_pi1/data/datasources/local/preferences/repository_preferences.dart';
 import 'package:atlas_mobile_pi1/features/auth/domain/entities/app_user.dart';
+import 'package:atlas_mobile_pi1/features/auth/domain/enums/activity_level.dart';
+import 'package:atlas_mobile_pi1/features/auth/domain/enums/gender.dart';
 import 'package:atlas_mobile_pi1/features/auth/domain/enums/user_role.dart';
 import 'package:atlas_mobile_pi1/features/auth/domain/repositories/user_repository.dart';
 import 'package:atlas_mobile_pi1/l10n/app_localizations.dart';
-import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+
+/// Perfil coletado no criar conta, usado se a gravação falhar depois do Auth.
+class RegisterProfileDraft {
+  const RegisterProfileDraft({
+    required this.name,
+    required this.username,
+    required this.birthDate,
+    required this.gender,
+    required this.heightText,
+    required this.weightText,
+    required this.activityLevel,
+  });
+
+  final String name;
+  final String username;
+  final DateTime birthDate;
+  final Gender gender;
+  final String heightText;
+  final String weightText;
+  final ActivityLevel activityLevel;
+}
 
 class AuthService extends ChangeNotifier {
   AuthService({
@@ -31,6 +50,7 @@ class AuthService extends ChangeNotifier {
   AppUser? appUser;
   bool isLoading = true;
   bool pendingProfileSetup = false;
+  RegisterProfileDraft? registerDraft;
   bool _googleReady = false;
 
   StreamSubscription<firebase_auth.User?>? _authSub;
@@ -110,8 +130,34 @@ class AuthService extends ChangeNotifier {
     }
   }
 
-  Future<void> register(String email, String password) async {
+  void clearRegisterDraft() {
+    registerDraft = null;
+  }
+
+  Future<void> register({
+    required String email,
+    required String password,
+    required String name,
+    required String username,
+    required DateTime birthDate,
+    required Gender gender,
+    required double height,
+    required double weight,
+    required String heightText,
+    required String weightText,
+    required ActivityLevel activityLevel,
+  }) async {
+    registerDraft = RegisterProfileDraft(
+      name: name.trim(),
+      username: username.trim(),
+      birthDate: birthDate,
+      gender: gender,
+      heightText: heightText,
+      weightText: weightText,
+      activityLevel: activityLevel,
+    );
     pendingProfileSetup = true;
+    firebase_auth.User? created;
     try {
       final cred = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
@@ -119,24 +165,53 @@ class AuthService extends ChangeNotifier {
       );
 
       final firebaseUser = cred.user;
-      if (firebaseUser != null) {
-        await _usersRepository.createUserIfNotExists(
-          firebaseUser.uid,
-          firebaseUser.email ?? email.trim(),
-        );
-        try {
-          await firebaseUser.sendEmailVerification();
-        } on firebase_auth.FirebaseAuthException {
-          // Conta já criada; o usuário pode reenviar na tela de verificação.
-        }
+      if (firebaseUser == null) {
+        throw AuthException(_l10n.authGenericError);
+      }
+      created = firebaseUser;
+
+      await _usersRepository.createUserIfNotExists(
+        firebaseUser.uid,
+        firebaseUser.email ?? email.trim(),
+        name: name,
+      );
+      await _usersRepository.completeProfile(
+        uid: firebaseUser.uid,
+        name: name,
+        username: username,
+        birthDate: birthDate,
+        gender: gender,
+        height: height,
+        weight: weight,
+        activityLevel: activityLevel,
+      );
+      registerDraft = null;
+
+      try {
+        await firebaseUser.sendEmailVerification();
+      } on firebase_auth.FirebaseAuthException {
+        // Conta já criada; o usuário pode reenviar na tela de verificação.
       }
 
       _refreshCurrentUser();
+    } on AuthException {
+      if (created == null) {
+        pendingProfileSetup = false;
+        registerDraft = null;
+      }
+      _refreshCurrentUser();
+      rethrow;
     } on firebase_auth.FirebaseAuthException catch (e) {
-      pendingProfileSetup = false;
+      if (created == null) {
+        pendingProfileSetup = false;
+        registerDraft = null;
+      }
       throw _mapAuthError(e);
     } catch (_) {
-      pendingProfileSetup = false;
+      if (created == null) {
+        pendingProfileSetup = false;
+        registerDraft = null;
+      }
       throw AuthException(_l10n.authGenericError);
     }
   }
@@ -209,62 +284,6 @@ class AuthService extends ChangeNotifier {
     }
   }
 
-  Future<void> loginWithApple() async {
-    try {
-      final rawNonce = _generateNonce();
-      final nonce = _sha256ofString(rawNonce);
-
-      final appleCredential = await SignInWithApple.getAppleIDCredential(
-        scopes: [
-          AppleIDAuthorizationScopes.email,
-          AppleIDAuthorizationScopes.fullName,
-        ],
-        nonce: nonce,
-      );
-
-      final idToken = appleCredential.identityToken;
-      if (idToken == null) {
-        throw AuthException(_l10n.authAppleTokenFailed);
-      }
-
-      final oauthCredential = firebase_auth.OAuthProvider('apple.com').credential(
-        idToken: idToken,
-        rawNonce: rawNonce,
-      );
-
-      final cred = await _auth.signInWithCredential(oauthCredential);
-      final firebaseUser = cred.user;
-      if (firebaseUser == null) {
-        throw AuthException(_l10n.authAppleFailed);
-      }
-
-      final fullName = [
-        appleCredential.givenName,
-        appleCredential.familyName,
-      ].whereType<String>().where((p) => p.trim().isNotEmpty).join(' ');
-
-      await _ensureUserProfile(
-        firebaseUser: firebaseUser,
-        requireProfileSetupIfIncomplete: true,
-        fallbackName: fullName.isEmpty ? null : fullName,
-      );
-      _refreshCurrentUser();
-    } on AuthException {
-      rethrow;
-    } on SignInWithAppleAuthorizationException catch (e) {
-      if (e.code == AuthorizationErrorCode.canceled) {
-        return;
-      }
-      throw AuthException(_l10n.authAppleUnavailable);
-    } on firebase_auth.FirebaseAuthException catch (e) {
-      throw _mapAuthError(e);
-    } catch (_) {
-      throw AuthException(
-        'Não foi possível entrar com Apple. Ative o provedor no Firebase e a capability no iOS.',
-      );
-    }
-  }
-
   Future<void> sendPasswordReset(String email) async {
     try {
       await _auth.sendPasswordResetEmail(email: email.trim());
@@ -302,6 +321,7 @@ class AuthService extends ChangeNotifier {
 
   Future<void> logout() async {
     pendingProfileSetup = false;
+    registerDraft = null;
     try {
       await _googleSignIn.signOut();
     } catch (_) {}
@@ -314,22 +334,6 @@ class AuthService extends ChangeNotifier {
     final uid = user?.uid;
     if (uid == null) return;
     await _usersRepository.updateRole(uid, role);
-  }
-
-  String _generateNonce([int length = 32]) {
-    const charset =
-        '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
-    final random = Random.secure();
-    return List.generate(
-      length,
-      (_) => charset[random.nextInt(charset.length)],
-    ).join();
-  }
-
-  String _sha256ofString(String input) {
-    final bytes = utf8.encode(input);
-    final digest = sha256.convert(bytes);
-    return digest.toString();
   }
 
   AppLocalizations get _l10n =>

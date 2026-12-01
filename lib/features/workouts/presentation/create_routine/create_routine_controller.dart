@@ -43,6 +43,7 @@ class CreateRoutineController extends ChangeNotifier {
   Duration defaultRest = const Duration(seconds: 90);
   int? editingExerciseIndex;
   bool saving = false;
+  String? _savedSignature;
 
   static const presets = <String>[
     'Push',
@@ -112,6 +113,14 @@ class CreateRoutineController extends ChangeNotifier {
 
   bool get canStart => name.trim().isNotEmpty;
 
+  bool get canSave => exercises.isNotEmpty && name.trim().isNotEmpty;
+
+  bool get isPersisted => _savedSignature != null;
+
+  bool get hasUnsavedChanges => _contentSignature() != _savedSignature;
+
+  bool get showStartSlide => isPersisted && !hasUnsavedChanges;
+
   void _loadExisting(WorkoutTemplate template) {
     templateId = template.id;
     openedAsDetail = true;
@@ -133,6 +142,32 @@ class CreateRoutineController extends ChangeNotifier {
         )
         .toList();
     step = CreateRoutineStep.builder;
+    _savedSignature = _contentSignature();
+  }
+
+  String _contentSignature() {
+    final days = weekdays.toList()..sort();
+    final exerciseParts = exercises.map((exercise) {
+      final sets = exercise.sets
+          .map(
+            (set) =>
+                '${set.type.name}:${set.reps}:${set.weight}:${set.intensity ?? ''}',
+          )
+          .join('|');
+      return '${exercise.id}#${exercise.note}#${exercise.rest.inSeconds}#$sets';
+    }).join('||');
+    final restBetween = scheduleMode == TemplateScheduleMode.frequency
+        ? '$restDaysBetween'
+        : '';
+    return [
+      name.trim(),
+      notes,
+      '${defaultRest.inSeconds}',
+      scheduleMode.name,
+      days.join(','),
+      restBetween,
+      exerciseParts,
+    ].join('\u001f');
   }
 
   void setPresetInEvidence(bool value) {
@@ -414,6 +449,8 @@ class CreateRoutineController extends ChangeNotifier {
     try {
       final template = buildTemplate();
       await _templatesRepository.save(template);
+      _createdAt ??= template.createdAt;
+      _savedSignature = _contentSignature();
       return template;
     } finally {
       saving = false;

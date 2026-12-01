@@ -18,8 +18,7 @@ class CoachDashboardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthService>();
-    final coachId = auth.user?.uid;
+    final coachId = context.select<AuthService, String?>((a) => a.user?.uid);
     final l10n = context.l10n;
     if (coachId == null) {
       return Scaffold(body: Center(child: Text(l10n.notAuthenticated)));
@@ -81,48 +80,7 @@ class CoachDashboardPage extends StatelessWidget {
             );
           }
 
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            itemCount: students.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-            itemBuilder: (context, index) {
-              final student = students[index];
-              final label = student.name?.isNotEmpty == true
-                  ? student.name!
-                  : student.email;
-              return ListTile(
-                tileColor: Theme.of(context).cardColor,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: AppRadii.sm,
-                ),
-                leading: CircleAvatar(
-                  backgroundColor: AppColors.accentOf(context),
-                  child: Text(
-                    label.isNotEmpty ? label[0].toUpperCase() : '?',
-                    style: TextStyle(color: AppColors.onAccentOf(context)),
-                  ),
-                ),
-                title: Text(label),
-                subtitle: FutureBuilder<int>(
-                  future: coachRepository.countFinishedWorkouts(student.id),
-                  builder: (context, workoutSnap) {
-                    final finished = workoutSnap.data ?? 0;
-                    if (workoutSnap.connectionState ==
-                            ConnectionState.waiting &&
-                        !workoutSnap.hasData) {
-                      return Text(student.displayLabel);
-                    }
-                    return Text(l10n.coachWorkoutsCount(finished));
-                  },
-                ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => context.push(
-                  AppRoutes.coachStudent(student.id),
-                  extra: student,
-                ),
-              );
-            },
-          );
+          return _StudentsList(students: students);
         },
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -130,6 +88,100 @@ class CoachDashboardPage extends StatelessWidget {
         icon: const Icon(Icons.link_rounded),
         label: Text(l10n.coachLinkStudent),
       ),
+    );
+  }
+}
+
+class _StudentsList extends StatefulWidget {
+  const _StudentsList({required this.students});
+
+  final List<AppUser> students;
+
+  @override
+  State<_StudentsList> createState() => _StudentsListState();
+}
+
+class _StudentsListState extends State<_StudentsList> {
+  late String _idsKey;
+  Future<Map<String, int>>? _countsFuture;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final nextKey = widget.students.map((s) => s.id).join(',');
+    if (_countsFuture == null || nextKey != _idsKey) {
+      _reloadCounts();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _StudentsList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final nextKey = widget.students.map((s) => s.id).join(',');
+    if (nextKey != _idsKey) {
+      _reloadCounts();
+    }
+  }
+
+  void _reloadCounts() {
+    _idsKey = widget.students.map((s) => s.id).join(',');
+    final ids = widget.students.map((s) => s.id).toList(growable: false);
+    _countsFuture =
+        context.read<CoachRepository>().countFinishedWorkoutsForUsers(ids);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final fabClearance =
+        AppSpacing.fabBottomInset + MediaQuery.paddingOf(context).bottom;
+
+    return FutureBuilder<Map<String, int>>(
+      future: _countsFuture,
+      builder: (context, countsSnap) {
+        final counts = countsSnap.data ?? const <String, int>{};
+        return ListView.separated(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            fabClearance,
+          ),
+          itemCount: widget.students.length,
+          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+          itemBuilder: (context, index) {
+            final student = widget.students[index];
+            final label = student.name?.isNotEmpty == true
+                ? student.name!
+                : student.email;
+            final finished = counts[student.id];
+            return ListTile(
+              tileColor: Theme.of(context).cardColor,
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppRadii.sm,
+              ),
+              leading: CircleAvatar(
+                backgroundColor: AppColors.accentOf(context),
+                child: Text(
+                  label.isNotEmpty ? label[0].toUpperCase() : '?',
+                  style: TextStyle(color: AppColors.onAccentOf(context)),
+                ),
+              ),
+              title: Text(label),
+              subtitle: Text(
+                finished == null
+                    ? student.displayLabel
+                    : l10n.coachWorkoutsCount(finished),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(
+                AppRoutes.coachStudent(student.id),
+                extra: student,
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

@@ -4,38 +4,16 @@ class GetConversationByInviteTokenVariablesBuilder {
   String token;
 
   final FirebaseDataConnect _dataConnect;
-  GetConversationByInviteTokenVariablesBuilder(
-    this._dataConnect, {
-    required this.token,
-  });
-  Deserializer<GetConversationByInviteTokenData> dataDeserializer =
-      (dynamic json) =>
-          GetConversationByInviteTokenData.fromJson(jsonDecode(json));
-  Serializer<GetConversationByInviteTokenVariables> varsSerializer =
-      (GetConversationByInviteTokenVariables vars) => jsonEncode(vars.toJson());
-  Future<
-    QueryResult<
-      GetConversationByInviteTokenData,
-      GetConversationByInviteTokenVariables
-    >
-  >
-  execute() {
+  GetConversationByInviteTokenVariablesBuilder(this._dataConnect, {required  this.token,});
+  Deserializer<GetConversationByInviteTokenData> dataDeserializer = (dynamic json)  => GetConversationByInviteTokenData.fromJson(jsonDecode(json));
+  Serializer<GetConversationByInviteTokenVariables> varsSerializer = (GetConversationByInviteTokenVariables vars) => jsonEncode(vars.toJson());
+  Future<QueryResult<GetConversationByInviteTokenData, GetConversationByInviteTokenVariables>> execute() {
     return ref().execute();
   }
 
-  QueryRef<
-    GetConversationByInviteTokenData,
-    GetConversationByInviteTokenVariables
-  >
-  ref() {
-    GetConversationByInviteTokenVariables vars =
-        GetConversationByInviteTokenVariables(token: token);
-    return _dataConnect.query(
-      "GetConversationByInviteToken",
-      dataDeserializer,
-      varsSerializer,
-      vars,
-    );
+  QueryRef<GetConversationByInviteTokenData, GetConversationByInviteTokenVariables> ref() {
+    GetConversationByInviteTokenVariables vars= GetConversationByInviteTokenVariables(token: token,);
+    return _dataConnect.query("GetConversationByInviteToken", dataDeserializer, varsSerializer, vars);
   }
 }
 
@@ -50,72 +28,46 @@ class GetConversationByInviteTokenConversations {
   final Timestamp updatedAt;
   final String? createdBy;
   final String? inviteToken;
-  final List<
-    GetConversationByInviteTokenConversationsConversationMembersOnConversation
-  >
-  conversationMembers_on_conversation;
-  GetConversationByInviteTokenConversations.fromJson(dynamic json)
-    : id = nativeFromJson<String>(json['id']),
-      type = nativeFromJson<String>(json['type']),
-      title = nativeFromJson<String>(json['title']),
-      titleLower = json['titleLower'] == null
-          ? null
-          : nativeFromJson<String>(json['titleLower']),
-      lastMessage = nativeFromJson<String>(json['lastMessage']),
-      lastSenderName = nativeFromJson<String>(json['lastSenderName']),
-      updatedAt = Timestamp.fromJson(json['updatedAt']),
-      createdBy = json['createdBy'] == null
-          ? null
-          : nativeFromJson<String>(json['createdBy']),
-      inviteToken = json['inviteToken'] == null
-          ? null
-          : nativeFromJson<String>(json['inviteToken']),
-      conversationMembers_on_conversation =
-          (json['conversationMembers_on_conversation'] as List<dynamic>)
-              .map(
-                (e) =>
-                    GetConversationByInviteTokenConversationsConversationMembersOnConversation.fromJson(
-                      e,
-                    ),
-              )
-              .toList();
+  final List<GetConversationByInviteTokenConversationsConversationMembersOnConversation> conversationMembers_on_conversation;
+  GetConversationByInviteTokenConversations.fromJson(dynamic json):
+  
+  id = nativeFromJson<String>(json['id']),
+  type = nativeFromJson<String>(json['type']),
+  title = nativeFromJson<String>(json['title']),
+  titleLower = json['titleLower'] == null ? null : nativeFromJson<String>(json['titleLower']),
+  lastMessage = nativeFromJson<String>(json['lastMessage']),
+  lastSenderName = nativeFromJson<String>(json['lastSenderName']),
+  updatedAt = Timestamp.fromJson(json['updatedAt']),
+  createdBy = json['createdBy'] == null ? null : nativeFromJson<String>(json['createdBy']),
+  inviteToken = json['inviteToken'] == null ? null : nativeFromJson<String>(json['inviteToken']),
+  conversationMembers_on_conversation = (json['conversationMembers_on_conversation'] as List<dynamic>)
+        .map((e) => GetConversationByInviteTokenConversationsConversationMembersOnConversation.fromJson(e))
+        .toList();
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
-    final GetConversationByInviteTokenConversations otherTyped =
-        other as GetConversationByInviteTokenConversations;
-    return id == otherTyped.id &&
-        type == otherTyped.type &&
-        title == otherTyped.title &&
-        titleLower == otherTyped.titleLower &&
-        lastMessage == otherTyped.lastMessage &&
-        lastSenderName == otherTyped.lastSenderName &&
-        updatedAt == otherTyped.updatedAt &&
-        createdBy == otherTyped.createdBy &&
-        inviteToken == otherTyped.inviteToken &&
-        conversationMembers_on_conversation ==
-            otherTyped.conversationMembers_on_conversation;
+    final GetConversationByInviteTokenConversations otherTyped = other as GetConversationByInviteTokenConversations;
+    return id == otherTyped.id && 
+    type == otherTyped.type && 
+    title == otherTyped.title && 
+    titleLower == otherTyped.titleLower && 
+    lastMessage == otherTyped.lastMessage && 
+    lastSenderName == otherTyped.lastSenderName && 
+    updatedAt == otherTyped.updatedAt && 
+    createdBy == otherTyped.createdBy && 
+    inviteToken == otherTyped.inviteToken && 
+    conversationMembers_on_conversation == otherTyped.conversationMembers_on_conversation;
+    
   }
-
   @override
-  int get hashCode => Object.hashAll([
-    id.hashCode,
-    type.hashCode,
-    title.hashCode,
-    titleLower.hashCode,
-    lastMessage.hashCode,
-    lastSenderName.hashCode,
-    updatedAt.hashCode,
-    createdBy.hashCode,
-    inviteToken.hashCode,
-    conversationMembers_on_conversation.hashCode,
-  ]);
+  int get hashCode => Object.hashAll([id.hashCode, type.hashCode, title.hashCode, titleLower.hashCode, lastMessage.hashCode, lastSenderName.hashCode, updatedAt.hashCode, createdBy.hashCode, inviteToken.hashCode, conversationMembers_on_conversation.hashCode]);
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -134,12 +86,11 @@ class GetConversationByInviteTokenConversations {
     if (inviteToken != null) {
       json['inviteToken'] = nativeToJson<String?>(inviteToken);
     }
-    json['conversationMembers_on_conversation'] =
-        conversationMembers_on_conversation.map((e) => e.toJson()).toList();
+    json['conversationMembers_on_conversation'] = conversationMembers_on_conversation.map((e) => e.toJson()).toList();
     return json;
   }
 
-  const GetConversationByInviteTokenConversations({
+  GetConversationByInviteTokenConversations({
     required this.id,
     required this.type,
     required this.title,
@@ -155,32 +106,26 @@ class GetConversationByInviteTokenConversations {
 
 @immutable
 class GetConversationByInviteTokenConversationsConversationMembersOnConversation {
-  final GetConversationByInviteTokenConversationsConversationMembersOnConversationUser
-  user;
-  GetConversationByInviteTokenConversationsConversationMembersOnConversation.fromJson(
-    dynamic json,
-  ) : user =
-          GetConversationByInviteTokenConversationsConversationMembersOnConversationUser.fromJson(
-            json['user'],
-          );
+  final GetConversationByInviteTokenConversationsConversationMembersOnConversationUser user;
+  GetConversationByInviteTokenConversationsConversationMembersOnConversation.fromJson(dynamic json):
+  
+  user = GetConversationByInviteTokenConversationsConversationMembersOnConversationUser.fromJson(json['user']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
-    final GetConversationByInviteTokenConversationsConversationMembersOnConversation
-    otherTyped =
-        other
-            as GetConversationByInviteTokenConversationsConversationMembersOnConversation;
+    final GetConversationByInviteTokenConversationsConversationMembersOnConversation otherTyped = other as GetConversationByInviteTokenConversationsConversationMembersOnConversation;
     return user == otherTyped.user;
+    
   }
-
   @override
   int get hashCode => user.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -188,7 +133,7 @@ class GetConversationByInviteTokenConversationsConversationMembersOnConversation
     return json;
   }
 
-  const GetConversationByInviteTokenConversationsConversationMembersOnConversation({
+  GetConversationByInviteTokenConversationsConversationMembersOnConversation({
     required this.user,
   });
 }
@@ -198,34 +143,29 @@ class GetConversationByInviteTokenConversationsConversationMembersOnConversation
   final String id;
   final String? name;
   final String? username;
-  GetConversationByInviteTokenConversationsConversationMembersOnConversationUser.fromJson(
-    dynamic json,
-  ) : id = nativeFromJson<String>(json['id']),
-      name = json['name'] == null ? null : nativeFromJson<String>(json['name']),
-      username = json['username'] == null
-          ? null
-          : nativeFromJson<String>(json['username']);
+  GetConversationByInviteTokenConversationsConversationMembersOnConversationUser.fromJson(dynamic json):
+  
+  id = nativeFromJson<String>(json['id']),
+  name = json['name'] == null ? null : nativeFromJson<String>(json['name']),
+  username = json['username'] == null ? null : nativeFromJson<String>(json['username']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
-    final GetConversationByInviteTokenConversationsConversationMembersOnConversationUser
-    otherTyped =
-        other
-            as GetConversationByInviteTokenConversationsConversationMembersOnConversationUser;
-    return id == otherTyped.id &&
-        name == otherTyped.name &&
-        username == otherTyped.username;
+    final GetConversationByInviteTokenConversationsConversationMembersOnConversationUser otherTyped = other as GetConversationByInviteTokenConversationsConversationMembersOnConversationUser;
+    return id == otherTyped.id && 
+    name == otherTyped.name && 
+    username == otherTyped.username;
+    
   }
-
   @override
-  int get hashCode =>
-      Object.hashAll([id.hashCode, name.hashCode, username.hashCode]);
+  int get hashCode => Object.hashAll([id.hashCode, name.hashCode, username.hashCode]);
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -239,7 +179,7 @@ class GetConversationByInviteTokenConversationsConversationMembersOnConversation
     return json;
   }
 
-  const GetConversationByInviteTokenConversationsConversationMembersOnConversationUser({
+  GetConversationByInviteTokenConversationsConversationMembersOnConversationUser({
     required this.id,
     this.name,
     this.username,
@@ -249,26 +189,27 @@ class GetConversationByInviteTokenConversationsConversationMembersOnConversation
 @immutable
 class GetConversationByInviteTokenData {
   final List<GetConversationByInviteTokenConversations> conversations;
-  GetConversationByInviteTokenData.fromJson(dynamic json)
-    : conversations = (json['conversations'] as List<dynamic>)
-          .map((e) => GetConversationByInviteTokenConversations.fromJson(e))
-          .toList();
+  GetConversationByInviteTokenData.fromJson(dynamic json):
+  
+  conversations = (json['conversations'] as List<dynamic>)
+        .map((e) => GetConversationByInviteTokenConversations.fromJson(e))
+        .toList();
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
-    final GetConversationByInviteTokenData otherTyped =
-        other as GetConversationByInviteTokenData;
+    final GetConversationByInviteTokenData otherTyped = other as GetConversationByInviteTokenData;
     return conversations == otherTyped.conversations;
+    
   }
-
   @override
   int get hashCode => conversations.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -276,33 +217,34 @@ class GetConversationByInviteTokenData {
     return json;
   }
 
-  const GetConversationByInviteTokenData({required this.conversations});
+  GetConversationByInviteTokenData({
+    required this.conversations,
+  });
 }
 
 @immutable
 class GetConversationByInviteTokenVariables {
   final String token;
-  @Deprecated(
-    'fromJson is deprecated for Variable classes as they are no longer required for deserialization.',
-  )
-  GetConversationByInviteTokenVariables.fromJson(Map<String, dynamic> json)
-    : token = nativeFromJson<String>(json['token']);
+  @Deprecated('fromJson is deprecated for Variable classes as they are no longer required for deserialization.')
+  GetConversationByInviteTokenVariables.fromJson(Map<String, dynamic> json):
+  
+  token = nativeFromJson<String>(json['token']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
-    final GetConversationByInviteTokenVariables otherTyped =
-        other as GetConversationByInviteTokenVariables;
+    final GetConversationByInviteTokenVariables otherTyped = other as GetConversationByInviteTokenVariables;
     return token == otherTyped.token;
+    
   }
-
   @override
   int get hashCode => token.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -310,5 +252,8 @@ class GetConversationByInviteTokenVariables {
     return json;
   }
 
-  const GetConversationByInviteTokenVariables({required this.token});
+  GetConversationByInviteTokenVariables({
+    required this.token,
+  });
 }
+

@@ -168,6 +168,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authApple => 'Apple';
 
   @override
+  String get authCreateAccount => 'Create account';
+
+  @override
+  String get authLoginEmailTitle => 'Your email';
+
+  @override
+  String get authLoginEmailSubtitle => 'Use your account email to sign in.';
+
+  @override
+  String get authLoginPasswordTitle => 'Your password';
+
+  @override
+  String get authLoginPasswordSubtitle =>
+      'If you forgot it, use the button below to reset it.';
+
+  @override
+  String get authRegisterEmailTitle => 'Your email';
+
+  @override
+  String get authRegisterEmailSubtitle => 'This will be how you access Atlas.';
+
+  @override
+  String get authRegisterPasswordTitle => 'Create a password';
+
+  @override
+  String get authRegisterPasswordSubtitle => 'Use at least 6 characters.';
+
+  @override
+  String get authRegisterConfirmTitle => 'Confirm your password';
+
+  @override
+  String get authRegisterConfirmSubtitle => 'Type the same password again.';
+
+  @override
   String get authGetStarted => 'Get Started';
 
   @override
@@ -240,6 +274,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signUpBack => 'Back';
+
+  @override
+  String get signUpNameTitle => 'What\'s your name?';
+
+  @override
+  String get signUpNameSubtitle => 'This is how people will see you on Atlas.';
+
+  @override
+  String get signUpUsernameTitle => 'Choose your @';
+
+  @override
+  String get signUpUsernameSubtitle => 'A unique name for your profile.';
+
+  @override
+  String get signUpBirthTitle => 'When were you born?';
+
+  @override
+  String get signUpBirthSubtitle => 'We use your age to adapt workouts.';
+
+  @override
+  String get signUpGenderTitle => 'What is your sex?';
+
+  @override
+  String get signUpGenderSubtitle => 'This helps estimate your metrics.';
+
+  @override
+  String get signUpHeightTitle => 'How tall are you?';
+
+  @override
+  String get signUpHeightSubtitle => 'In meters, for example 1.75.';
+
+  @override
+  String get signUpWeightTitle => 'What is your weight?';
+
+  @override
+  String get signUpWeightSubtitle => 'In kilograms, for example 70.';
+
+  @override
+  String get signUpActivityTitle => 'What is your routine like?';
+
+  @override
+  String get signUpActivitySubtitle =>
+      'Pick the option that best describes your day.';
 
   @override
   String get genderMale => 'Male';
@@ -573,13 +650,140 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedDiscover => 'Discover';
 
   @override
-  String get feedFriends => 'Friends';
+  String get feedFriends => 'Following';
 
   @override
   String get feedLoginRequired => 'Sign in to see your posts.';
 
   @override
   String get feedCommentsSoon => 'Comments coming soon';
+
+  @override
+  String get feedShareTitle => 'Post workout';
+
+  @override
+  String get feedKeepPrivate => 'Keep private';
+
+  @override
+  String get feedPublish => 'Post';
+
+  @override
+  String get feedCaptionHint => 'How did your workout go?';
+
+  @override
+  String get feedAddPhotos => 'Add a photo';
+
+  @override
+  String get feedPhotoGallery => 'Gallery';
+
+  @override
+  String get feedTakePhoto => 'Take photo';
+
+  @override
+  String get feedPostFailed => 'Couldn\'t publish. Try again.';
+
+  @override
+  String get feedPostUploadFailed =>
+      'Couldn\'t upload the photos. Check your connection and try again.';
+
+  @override
+  String get feedPostPhotoTooLarge =>
+      'One of the photos is too large. Pick another or retake it.';
+
+  @override
+  String get feedShareDate => 'Date';
+
+  @override
+  String get feedShareVisibility => 'Visibility';
+
+  @override
+  String get feedVisibilityEveryone => 'Everyone';
+
+  @override
+  String get feedVisibilityOnlyMe => 'Only me';
+
+  @override
+  String get feedDiscardWorkout => 'Discard workout';
+
+  @override
+  String get feedDiscardDialogTitle => 'Are you sure?';
+
+  @override
+  String get feedDiscardDialogMessage =>
+      'What do you want to do with this workout?';
+
+  @override
+  String get feedPostPrivate => 'Post privately';
+
+  @override
+  String get feedDiscardConfirm => 'Discard';
+
+  @override
+  String get feedDiscardCancel => 'Cancel';
+
+  @override
+  String get feedWorkoutNameHint => 'Workout name';
+
+  @override
+  String get feedStatSets => 'Sets';
+
+  @override
+  String get feedFollowingEmpty => 'Follow someone to see their workouts here.';
+
+  @override
+  String get feedCommentsTitle => 'Comments';
+
+  @override
+  String get feedCommentHint => 'Comment';
+
+  @override
+  String get feedCommentsEmpty => 'No comments yet';
+
+  @override
+  String get feedFollow => 'Follow';
+
+  @override
+  String get feedFollowingAction => 'Following';
+
+  @override
+  String get feedSearchPeople => 'Find people';
+
+  @override
+  String get feedSearchHint => 'Name or username';
+
+  @override
+  String get feedTimeAgoNow => 'just now';
+
+  @override
+  String feedTimeAgoMinutes(int count) {
+    return '${count}m ago';
+  }
+
+  @override
+  String feedTimeAgoHours(int count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String feedTimeAgoDays(int count) {
+    return '${count}d ago';
+  }
+
+  @override
+  String get feedStatTime => 'Time';
+
+  @override
+  String get feedStatVolume => 'Volume';
+
+  @override
+  String feedLikedBy(String name) {
+    return 'Liked by $name';
+  }
+
+  @override
+  String feedLikedByOthers(String name) {
+    return 'Liked by $name and others';
+  }
 
   @override
   String get messagesTitle => 'Messages';
@@ -614,6 +818,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messagesCoachLinkCreated => 'Coach link created';
+
+  @override
+  String get messagesActionFailed => 'Couldn\'t finish. Try again.';
 
   @override
   String get chatTitle => 'Chat';
@@ -940,6 +1147,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routineNameRequired => 'Enter a routine name';
+
+  @override
+  String get routineExerciseNote => 'Note';
 
   @override
   String get routineExerciseNoteHint => 'Type anything...';
