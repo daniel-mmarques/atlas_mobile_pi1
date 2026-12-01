@@ -1,11 +1,12 @@
 import 'package:atlas_mobile_pi1/core/errors/auth_exception.dart';
+import 'package:atlas_mobile_pi1/core/l10n/l10n_ext.dart';
 import 'package:atlas_mobile_pi1/core/navigation/app_routes.dart';
 import 'package:atlas_mobile_pi1/core/theme/app_colors.dart';
 import 'package:atlas_mobile_pi1/core/theme/app_radii.dart';
 import 'package:atlas_mobile_pi1/core/theme/responsive.dart';
 import 'package:atlas_mobile_pi1/features/auth/presentation/validators/sign_up_validators.dart';
+import 'package:atlas_mobile_pi1/features/auth/presentation/widgets/auth_input_decoration.dart';
 import 'package:atlas_mobile_pi1/services/auth_service.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -27,7 +28,6 @@ class _SignInPageState extends State<SignInPage> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool isLogin = true;
-  String button = 'Login';
   bool loading = false;
 
   @override
@@ -39,7 +39,6 @@ class _SignInPageState extends State<SignInPage> {
   void setFormAction(bool action) {
     setState(() {
       isLogin = action;
-      button = isLogin ? 'Login' : 'Sign Up';
     });
   }
 
@@ -78,11 +77,6 @@ class _SignInPageState extends State<SignInPage> {
           );
 
       if (!mounted) return;
-
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid != null) {
-        context.go(AppRoutes.signup);
-      }
     } on AuthException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -94,47 +88,17 @@ class _SignInPageState extends State<SignInPage> {
     }
   }
 
-  InputDecoration _inputDecoration({
-    required String hint,
-    required IconData icon,
-    Widget? suffix,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: TextStyle(
-        color: AppColors.lightTextSecondary,
-        fontSize: AppResponsive.font(context, base: 15, min: 13),
-      ),
-      prefixIcon: Icon(icon, color: AppColors.accent),
-      suffixIcon: suffix,
-      filled: true,
-      fillColor: AppColors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      border: OutlineInputBorder(
-        borderRadius: AppRadii.button,
-        borderSide: const BorderSide(color: AppColors.lightBorder),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: AppRadii.button,
-        borderSide: const BorderSide(color: AppColors.lightBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: AppRadii.button,
-        borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
-      ),
-      errorMaxLines: 2,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final titleSize = AppResponsive.font(context, base: 26, min: 20, max: 28);
     final subtitleSize = AppResponsive.font(context, base: 15, min: 13, max: 16);
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final short = AppResponsive.isShort(context);
+    final buttonLabel = isLogin ? l10n.authLogin : l10n.authRegister;
 
     return Scaffold(
-      backgroundColor: AppColors.black,
+      backgroundColor: AppColors.surface(context),
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         bottom: false,
@@ -161,9 +125,9 @@ class _SignInPageState extends State<SignInPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Go ahead and set up\nyour account',
+                              l10n.authSetupTitle,
                               style: TextStyle(
-                                color: AppColors.white,
+                                color: AppColors.textPrimary(context),
                                 fontSize: titleSize,
                                 fontWeight: FontWeight.w900,
                                 height: 1.2,
@@ -171,9 +135,9 @@ class _SignInPageState extends State<SignInPage> {
                             ),
                             SizedBox(height: short ? 8 : 12),
                             Text(
-                              'Sign in-up to enjoy the best managing experience',
+                              l10n.authSetupSubtitle,
                               style: TextStyle(
-                                color: AppColors.darkTextSecondary,
+                                color: AppColors.textSecondary(context),
                                 fontSize: subtitleSize,
                                 height: 1.35,
                               ),
@@ -188,8 +152,8 @@ class _SignInPageState extends State<SignInPage> {
                   constraints: BoxConstraints(maxHeight: panelMaxHeight),
                   child: Container(
                     width: double.infinity,
-                    decoration: const BoxDecoration(
-                      color: AppColors.white,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceSecondary(context),
                       borderRadius: AppRadii.authPanel,
                     ),
                     child: SingleChildScrollView(
@@ -203,6 +167,7 @@ class _SignInPageState extends State<SignInPage> {
                           ScrollViewKeyboardDismissBehavior.onDrag,
                       child: Form(
                         key: _formKey,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -210,48 +175,43 @@ class _SignInPageState extends State<SignInPage> {
                             const SizedBox(height: 16),
                             TextFormField(
                               controller: _emailController,
-                              style: TextStyle(
-                                color: AppColors.black,
-                                fontSize: AppResponsive.font(
-                                  context,
-                                  base: 15,
-                                  min: 14,
-                                ),
-                              ),
+                              style: authFieldTextStyle(context),
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
+                              autocorrect: false,
                               enabled: !loading,
-                              decoration: _inputDecoration(
-                                hint: 'Email',
+                              decoration: authInputDecoration(
+                                context,
+                                hint: l10n.authEmailHint,
                                 icon: Icons.email_outlined,
                               ),
-                              validator: CreateUserValidators.email,
+                              validator: (value) =>
+                                  CreateUserValidators.email(value, l10n),
                             ),
                             const SizedBox(height: 14),
                             TextFormField(
                               controller: _passwordController,
-                              style: TextStyle(
-                                color: AppColors.black,
-                                fontSize: AppResponsive.font(
-                                  context,
-                                  base: 15,
-                                  min: 14,
-                                ),
-                              ),
+                              style: authFieldTextStyle(context),
                               obscureText: _obscurePassword,
                               textInputAction: isLogin
                                   ? TextInputAction.done
                                   : TextInputAction.next,
                               enabled: !loading,
-                              decoration: _inputDecoration(
-                                hint: 'Password',
+                              onChanged: (_) {
+                                if (!isLogin) {
+                                  _formKey.currentState?.validate();
+                                }
+                              },
+                              decoration: authInputDecoration(
+                                context,
+                                hint: l10n.authPasswordHint,
                                 icon: Icons.lock_outline,
                                 suffix: IconButton(
                                   icon: Icon(
                                     _obscurePassword
                                         ? Icons.visibility_off
                                         : Icons.visibility,
-                                    color: AppColors.lightTextSecondary,
+                                    color: AppColors.textSecondary(context),
                                   ),
                                   onPressed: () {
                                     setState(() {
@@ -260,32 +220,27 @@ class _SignInPageState extends State<SignInPage> {
                                   },
                                 ),
                               ),
-                              validator: CreateUserValidators.password,
+                              validator: (value) =>
+                                  CreateUserValidators.password(value, l10n),
                             ),
                             if (!isLogin) ...[
                               const SizedBox(height: 14),
                               TextFormField(
                                 controller: _confirmPasswordController,
-                                style: TextStyle(
-                                  color: AppColors.black,
-                                  fontSize: AppResponsive.font(
-                                    context,
-                                    base: 15,
-                                    min: 14,
-                                  ),
-                                ),
+                                style: authFieldTextStyle(context),
                                 obscureText: _obscureConfirmPassword,
                                 textInputAction: TextInputAction.done,
                                 enabled: !loading,
-                                decoration: _inputDecoration(
-                                  hint: 'Confirm password',
+                                decoration: authInputDecoration(
+                                  context,
+                                  hint: l10n.authConfirmPasswordHint,
                                   icon: Icons.lock_outline,
                                   suffix: IconButton(
                                     icon: Icon(
                                       _obscureConfirmPassword
                                           ? Icons.visibility_off
                                           : Icons.visibility,
-                                      color: AppColors.lightTextSecondary,
+                                      color: AppColors.textSecondary(context),
                                     ),
                                     onPressed: () {
                                       setState(() {
@@ -299,6 +254,7 @@ class _SignInPageState extends State<SignInPage> {
                                     CreateUserValidators.confirmPassword(
                                   value,
                                   _passwordController.text,
+                                  l10n,
                                 ),
                               ),
                             ],
@@ -306,11 +262,18 @@ class _SignInPageState extends State<SignInPage> {
                               Align(
                                 alignment: Alignment.center,
                                 child: TextButton(
-                                  onPressed: () {},
+                                  onPressed: loading
+                                      ? null
+                                      : () {
+                                          context.push(
+                                            AppRoutes.forgotPassword,
+                                            extra: _emailController.text.trim(),
+                                          );
+                                        },
                                   child: Text(
-                                    'Forgot password?',
+                                    l10n.authForgotPassword,
                                     style: TextStyle(
-                                      color: AppColors.accent,
+                                      color: AppColors.accentOf(context),
                                       fontSize: AppResponsive.font(
                                         context,
                                         base: 14,
@@ -343,24 +306,24 @@ class _SignInPageState extends State<SignInPage> {
                                         },
                                   style: ElevatedButton.styleFrom(
                                     minimumSize: const Size.fromHeight(50),
-                                    backgroundColor: AppColors.accent,
+                                    backgroundColor: AppColors.accentOf(context),
                                     disabledBackgroundColor:
-                                        AppColors.accent.withValues(alpha: 0.6),
+                                        AppColors.accentOf(context).withValues(alpha: 0.6),
                                     shape: const RoundedRectangleBorder(
                                       borderRadius: AppRadii.pill,
                                     ),
                                   ),
                                   child: loading
-                                      ? const SizedBox(
+                                      ? SizedBox(
                                           height: 22,
                                           width: 22,
                                           child: CircularProgressIndicator(
                                             strokeWidth: 2,
-                                            color: AppColors.white,
+                                            color: AppColors.onAccentOf(context),
                                           ),
                                         )
                                       : Text(
-                                          button,
+                                          buttonLabel,
                                           style: TextStyle(
                                             fontSize: AppResponsive.font(
                                               context,
@@ -368,12 +331,16 @@ class _SignInPageState extends State<SignInPage> {
                                               min: 14,
                                             ),
                                             fontWeight: FontWeight.w600,
-                                            color: AppColors.white,
+                                            color: AppColors.onAccentOf(context),
                                           ),
                                         ),
                                 ),
                               ),
                             ),
+                            const SizedBox(height: 20),
+                            _buildSocialDivider(context),
+                            const SizedBox(height: 16),
+                            _buildSocialButtons(context),
                           ],
                         ),
                       ),
@@ -388,7 +355,79 @@ class _SignInPageState extends State<SignInPage> {
     );
   }
 
+  Future<void> _socialLogin(
+    Future<void> Function() action,
+  ) async {
+    setState(() => loading = true);
+    try {
+      await action();
+      if (!mounted) return;
+      final auth = context.read<AuthService>();
+      if (auth.needsProfileSetup) {
+        context.go(AppRoutes.signup);
+      }
+    } on AuthException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Widget _buildSocialDivider(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        Expanded(child: Divider(color: AppColors.border(context))),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            l10n.authOrContinueWith,
+            style: TextStyle(
+              color: AppColors.textSecondary(context),
+              fontSize: AppResponsive.font(context, base: 13, min: 12),
+            ),
+          ),
+        ),
+        Expanded(child: Divider(color: AppColors.border(context))),
+      ],
+    );
+  }
+
+  Widget _buildSocialButtons(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        Expanded(
+          child: _SocialAuthButton(
+            label: l10n.authGoogle,
+            icon: Icons.g_mobiledata_rounded,
+            enabled: !loading,
+            onPressed: () => _socialLogin(
+              () => context.read<AuthService>().loginWithGoogle(),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _SocialAuthButton(
+            label: l10n.authApple,
+            icon: Icons.apple,
+            enabled: !loading,
+            onPressed: () => _socialLogin(
+              () => context.read<AuthService>().loginWithApple(),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildToggle(BuildContext context) {
+    final l10n = context.l10n;
     return LayoutBuilder(
       builder: (context, constraints) {
         final thumbWidth = (constraints.maxWidth - 12) / 2;
@@ -397,7 +436,7 @@ class _SignInPageState extends State<SignInPage> {
           height: 52,
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: AppColors.lightComponent,
+            color: AppColors.component(context),
             borderRadius: AppRadii.pill,
           ),
           child: Stack(
@@ -410,11 +449,12 @@ class _SignInPageState extends State<SignInPage> {
                 child: Container(
                   width: thumbWidth,
                   decoration: BoxDecoration(
-                    color: AppColors.white,
+                    color: AppColors.textPrimary(context),
                     borderRadius: BorderRadius.circular(25),
-                    boxShadow: const [
+                    boxShadow: [
                       BoxShadow(
-                        color: AppColors.lightBorder,
+                        color: AppColors.textPrimary(context)
+                            .withValues(alpha: 0.18),
                         blurRadius: 8,
                       ),
                     ],
@@ -429,7 +469,7 @@ class _SignInPageState extends State<SignInPage> {
                       onTap: loading ? null : () => setFormAction(true),
                       child: Center(
                         child: Text(
-                          'Login',
+                          l10n.authLogin,
                           style: TextStyle(
                             fontSize: AppResponsive.font(
                               context,
@@ -438,8 +478,8 @@ class _SignInPageState extends State<SignInPage> {
                             ),
                             fontWeight: FontWeight.bold,
                             color: isLogin
-                                ? AppColors.black
-                                : AppColors.lightTextSecondary,
+                                ? AppColors.surface(context)
+                                : AppColors.textSecondary(context),
                           ),
                         ),
                       ),
@@ -451,7 +491,7 @@ class _SignInPageState extends State<SignInPage> {
                       onTap: loading ? null : () => setFormAction(false),
                       child: Center(
                         child: Text(
-                          'Register',
+                          l10n.authRegister,
                           style: TextStyle(
                             fontSize: AppResponsive.font(
                               context,
@@ -460,8 +500,8 @@ class _SignInPageState extends State<SignInPage> {
                             ),
                             fontWeight: FontWeight.bold,
                             color: !isLogin
-                                ? AppColors.black
-                                : AppColors.lightTextSecondary,
+                                ? AppColors.surface(context)
+                                : AppColors.textSecondary(context),
                           ),
                         ),
                       ),
@@ -473,6 +513,47 @@ class _SignInPageState extends State<SignInPage> {
           ),
         );
       },
+    );
+  }
+}
+
+class _SocialAuthButton extends StatelessWidget {
+  const _SocialAuthButton({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+    required this.enabled,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: enabled ? onPressed : null,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(50),
+        foregroundColor: AppColors.textPrimary(context),
+        side: BorderSide(color: AppColors.border(context)),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadii.pill),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 22),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: AppResponsive.font(context, base: 14, min: 13),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
