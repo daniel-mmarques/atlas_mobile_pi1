@@ -40,6 +40,12 @@ class _NewCommunityPageState extends State<NewCommunityPage> {
           );
       if (!mounted) return;
       context.pushReplacement(AppRoutes.messagesChat(conv.id));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.messagesActionFailed)),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -48,33 +54,51 @@ class _NewCommunityPageState extends State<NewCommunityPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
         title: Text(l10n.messagesNewCommunity),
         centerTitle: true,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          children: [
-            TextField(
-              controller: _controller,
-              autofocus: true,
-              decoration: InputDecoration(
-                labelText: l10n.messagesNewCommunity,
-                hintText: l10n.workoutsFolderHint,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg + keyboardInset,
               ),
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _create(),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            AppActionButton(
-              label: _saving ? l10n.saving : l10n.continueAction,
-              emphasized: true,
-              borderRadius: AppRadii.pill,
-              onTap: _saving ? null : _create,
-            ),
-          ],
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - AppSpacing.lg * 2,
+                ),
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: _controller,
+                      autofocus: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.messagesNewCommunity,
+                        hintText: l10n.workoutsFolderHint,
+                      ),
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _create(),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                    AppActionButton(
+                      label: _saving ? l10n.saving : l10n.continueAction,
+                      emphasized: true,
+                      borderRadius: AppRadii.pill,
+                      onTap: _saving ? null : _create,
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

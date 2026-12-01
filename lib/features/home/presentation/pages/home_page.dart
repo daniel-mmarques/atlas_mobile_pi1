@@ -11,6 +11,7 @@ import 'package:atlas_mobile_pi1/features/profile/presentation/widgets/claim_use
 import 'package:atlas_mobile_pi1/features/settings/presentation/pages/settings_page.dart';
 import 'package:atlas_mobile_pi1/services/auth_service.dart';
 import 'package:atlas_mobile_pi1/ui/components/platinum_icon_button.dart';
+import 'package:atlas_mobile_pi1/ui/navigation/shell_tab_scope.dart';
 import 'package:atlas_mobile_pi1/ui/pages/home/add_sheet.dart';
 import 'package:atlas_mobile_pi1/ui/widgets/shell_page_header.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -19,6 +20,8 @@ import 'package:provider/provider.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  static const tabIndex = 0;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -89,7 +92,9 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: AppSpacing.xl),
               Expanded(
-                child: _HomeDashboard(userId: userId.isEmpty ? null : userId),
+                child: ShellTabScope.isActive(context, HomePage.tabIndex)
+                    ? _HomeDashboard(userId: userId.isEmpty ? null : userId)
+                    : const SizedBox.shrink(),
               ),
             ],
           ),

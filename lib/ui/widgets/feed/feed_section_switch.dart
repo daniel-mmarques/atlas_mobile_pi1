@@ -58,25 +58,33 @@ class _TabLabel extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: color,
-            fontSize: 18,
-            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-            letterSpacing: -0.3,
-            shadows: isActive
-                ? [
-                    Shadow(
-                      color: AppColors.textPrimary(context)
-                          .withValues(alpha: 0.35),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ]
-                : null,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSpacing.minTouch),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.xs,
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 18,
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                letterSpacing: -0.3,
+                shadows: isActive
+                    ? [
+                        Shadow(
+                          color: AppColors.textPrimary(context)
+                              .withValues(alpha: 0.35),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ]
+                    : null,
+              ),
+            ),
           ),
         ),
       ),

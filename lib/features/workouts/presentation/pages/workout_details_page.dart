@@ -16,6 +16,7 @@ class WorkoutDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final canStart = workout.finishedAt == null;
     final l10n = context.l10n;
+    final exercises = workout.exercises;
 
     return Scaffold(
       appBar: AppBar(
@@ -25,43 +26,34 @@ class WorkoutDetailsPage extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_outlined),
           onPressed: () => context.pop(),
         ),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: AppSpacing.sm),
-            child: Icon(Icons.more_vert),
-          ),
-        ],
       ),
       body: Stack(
         children: [
-          ListView(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.sm,
-              AppSpacing.sm,
-              AppSpacing.sm,
-              canStart ? 110 : AppSpacing.lg,
-            ),
-            children: [
-              const SizedBox(height: 10),
-              if (workout.exercises.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Text(l10n.workoutsNoExercises),
-                )
-              else
-                ...List.generate(
-                  workout.exercises.length,
-                  (index) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                    child: ExerciseCard(
-                      index: index,
-                      exercise: workout.exercises[index],
-                      isEditable: false,
-                    ),
+          if (exercises.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Text(l10n.workoutsNoExercises),
+            )
+          else
+            ListView.builder(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.sm,
+                AppSpacing.sm + 10,
+                AppSpacing.sm,
+                canStart ? 110 : AppSpacing.lg,
+              ),
+              itemCount: exercises.length,
+              itemBuilder: (context, index) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                  child: ExerciseCard(
+                    index: index,
+                    exercise: exercises[index],
+                    isEditable: false,
                   ),
-                ),
-            ],
-          ),
+                );
+              },
+            ),
           if (canStart)
             Positioned(
               left: 18,

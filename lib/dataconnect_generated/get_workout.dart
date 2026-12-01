@@ -4,23 +4,16 @@ class GetWorkoutVariablesBuilder {
   String id;
 
   final FirebaseDataConnect _dataConnect;
-  GetWorkoutVariablesBuilder(this._dataConnect, {required this.id});
-  Deserializer<GetWorkoutData> dataDeserializer = (dynamic json) =>
-      GetWorkoutData.fromJson(jsonDecode(json));
-  Serializer<GetWorkoutVariables> varsSerializer = (GetWorkoutVariables vars) =>
-      jsonEncode(vars.toJson());
+  GetWorkoutVariablesBuilder(this._dataConnect, {required  this.id,});
+  Deserializer<GetWorkoutData> dataDeserializer = (dynamic json)  => GetWorkoutData.fromJson(jsonDecode(json));
+  Serializer<GetWorkoutVariables> varsSerializer = (GetWorkoutVariables vars) => jsonEncode(vars.toJson());
   Future<QueryResult<GetWorkoutData, GetWorkoutVariables>> execute() {
     return ref().execute();
   }
 
   QueryRef<GetWorkoutData, GetWorkoutVariables> ref() {
-    GetWorkoutVariables vars = GetWorkoutVariables(id: id);
-    return _dataConnect.query(
-      "GetWorkout",
-      dataDeserializer,
-      varsSerializer,
-      vars,
-    );
+    GetWorkoutVariables vars= GetWorkoutVariables(id: id,);
+    return _dataConnect.query("GetWorkout", dataDeserializer, varsSerializer, vars);
   }
 }
 
@@ -37,65 +30,45 @@ class GetWorkoutWorkout {
   final String? assignedByCoachId;
   final int source;
   final String? templateId;
-  GetWorkoutWorkout.fromJson(dynamic json)
-    : id = nativeFromJson<String>(json['id']),
-      user = GetWorkoutWorkoutUser.fromJson(json['user']),
-      name = nativeFromJson<String>(json['name']),
-      startedAt = json['startedAt'] == null
-          ? null
-          : Timestamp.fromJson(json['startedAt']),
-      finishedAt = json['finishedAt'] == null
-          ? null
-          : Timestamp.fromJson(json['finishedAt']),
-      exercisesJson = json['exercisesJson'] == null
-          ? null
-          : AnyValue.fromJson(json['exercisesJson']),
-      volume = nativeFromJson<int>(json['volume']),
-      isPublic = nativeFromJson<bool>(json['isPublic']),
-      assignedByCoachId = json['assignedByCoachId'] == null
-          ? null
-          : nativeFromJson<String>(json['assignedByCoachId']),
-      source = nativeFromJson<int>(json['source']),
-      templateId = json['templateId'] == null
-          ? null
-          : nativeFromJson<String>(json['templateId']);
+  GetWorkoutWorkout.fromJson(dynamic json):
+  
+  id = nativeFromJson<String>(json['id']),
+  user = GetWorkoutWorkoutUser.fromJson(json['user']),
+  name = nativeFromJson<String>(json['name']),
+  startedAt = json['startedAt'] == null ? null : Timestamp.fromJson(json['startedAt']),
+  finishedAt = json['finishedAt'] == null ? null : Timestamp.fromJson(json['finishedAt']),
+  exercisesJson = json['exercisesJson'] == null ? null : AnyValue.fromJson(json['exercisesJson']),
+  volume = nativeFromJson<int>(json['volume']),
+  isPublic = nativeFromJson<bool>(json['isPublic']),
+  assignedByCoachId = json['assignedByCoachId'] == null ? null : nativeFromJson<String>(json['assignedByCoachId']),
+  source = nativeFromJson<int>(json['source']),
+  templateId = json['templateId'] == null ? null : nativeFromJson<String>(json['templateId']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
     final GetWorkoutWorkout otherTyped = other as GetWorkoutWorkout;
-    return id == otherTyped.id &&
-        user == otherTyped.user &&
-        name == otherTyped.name &&
-        startedAt == otherTyped.startedAt &&
-        finishedAt == otherTyped.finishedAt &&
-        exercisesJson == otherTyped.exercisesJson &&
-        volume == otherTyped.volume &&
-        isPublic == otherTyped.isPublic &&
-        assignedByCoachId == otherTyped.assignedByCoachId &&
-        source == otherTyped.source &&
-        templateId == otherTyped.templateId;
+    return id == otherTyped.id && 
+    user == otherTyped.user && 
+    name == otherTyped.name && 
+    startedAt == otherTyped.startedAt && 
+    finishedAt == otherTyped.finishedAt && 
+    exercisesJson == otherTyped.exercisesJson && 
+    volume == otherTyped.volume && 
+    isPublic == otherTyped.isPublic && 
+    assignedByCoachId == otherTyped.assignedByCoachId && 
+    source == otherTyped.source && 
+    templateId == otherTyped.templateId;
+    
   }
-
   @override
-  int get hashCode => Object.hashAll([
-    id.hashCode,
-    user.hashCode,
-    name.hashCode,
-    startedAt.hashCode,
-    finishedAt.hashCode,
-    exercisesJson.hashCode,
-    volume.hashCode,
-    isPublic.hashCode,
-    assignedByCoachId.hashCode,
-    source.hashCode,
-    templateId.hashCode,
-  ]);
+  int get hashCode => Object.hashAll([id.hashCode, user.hashCode, name.hashCode, startedAt.hashCode, finishedAt.hashCode, exercisesJson.hashCode, volume.hashCode, isPublic.hashCode, assignedByCoachId.hashCode, source.hashCode, templateId.hashCode]);
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -123,7 +96,7 @@ class GetWorkoutWorkout {
     return json;
   }
 
-  const GetWorkoutWorkout({
+  GetWorkoutWorkout({
     required this.id,
     required this.user,
     required this.name,
@@ -141,23 +114,25 @@ class GetWorkoutWorkout {
 @immutable
 class GetWorkoutWorkoutUser {
   final String id;
-  GetWorkoutWorkoutUser.fromJson(dynamic json)
-    : id = nativeFromJson<String>(json['id']);
+  GetWorkoutWorkoutUser.fromJson(dynamic json):
+  
+  id = nativeFromJson<String>(json['id']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
     final GetWorkoutWorkoutUser otherTyped = other as GetWorkoutWorkoutUser;
     return id == otherTyped.id;
+    
   }
-
   @override
   int get hashCode => id.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -165,31 +140,33 @@ class GetWorkoutWorkoutUser {
     return json;
   }
 
-  const GetWorkoutWorkoutUser({required this.id});
+  GetWorkoutWorkoutUser({
+    required this.id,
+  });
 }
 
 @immutable
 class GetWorkoutData {
   final GetWorkoutWorkout? workout;
-  GetWorkoutData.fromJson(dynamic json)
-    : workout = json['workout'] == null
-          ? null
-          : GetWorkoutWorkout.fromJson(json['workout']);
+  GetWorkoutData.fromJson(dynamic json):
+  
+  workout = json['workout'] == null ? null : GetWorkoutWorkout.fromJson(json['workout']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
     final GetWorkoutData otherTyped = other as GetWorkoutData;
     return workout == otherTyped.workout;
+    
   }
-
   @override
   int get hashCode => workout.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -199,32 +176,34 @@ class GetWorkoutData {
     return json;
   }
 
-  const GetWorkoutData({this.workout});
+  GetWorkoutData({
+    this.workout,
+  });
 }
 
 @immutable
 class GetWorkoutVariables {
   final String id;
-  @Deprecated(
-    'fromJson is deprecated for Variable classes as they are no longer required for deserialization.',
-  )
-  GetWorkoutVariables.fromJson(Map<String, dynamic> json)
-    : id = nativeFromJson<String>(json['id']);
+  @Deprecated('fromJson is deprecated for Variable classes as they are no longer required for deserialization.')
+  GetWorkoutVariables.fromJson(Map<String, dynamic> json):
+  
+  id = nativeFromJson<String>(json['id']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
     final GetWorkoutVariables otherTyped = other as GetWorkoutVariables;
     return id == otherTyped.id;
+    
   }
-
   @override
   int get hashCode => id.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -232,5 +211,8 @@ class GetWorkoutVariables {
     return json;
   }
 
-  const GetWorkoutVariables({required this.id});
+  GetWorkoutVariables({
+    required this.id,
+  });
 }
+

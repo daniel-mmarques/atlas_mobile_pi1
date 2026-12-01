@@ -2,7 +2,7 @@ import 'package:atlas_mobile_pi1/core/navigation/app_routes.dart';
 import 'package:atlas_mobile_pi1/features/workouts/domain/entities/workout.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lottie/lottie.dart';
+import 'package:lottie/lottie.dart' deferred as lottie;
 
 class TransitionPage extends StatefulWidget {
   const TransitionPage({super.key, required this.workout});
@@ -17,6 +17,7 @@ class _TransitionPageState extends State<TransitionPage>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   bool _navigated = false;
+  bool _lottieReady = false;
 
   @override
   void initState() {
@@ -24,6 +25,9 @@ class _TransitionPageState extends State<TransitionPage>
     _controller = AnimationController(vsync: this);
     _controller.addStatusListener((status) {
       if (status == AnimationStatus.completed) _goToSession();
+    });
+    lottie.loadLibrary().then((_) {
+      if (mounted) setState(() => _lottieReady = true);
     });
   }
 
@@ -47,15 +51,17 @@ class _TransitionPageState extends State<TransitionPage>
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Center(
-        child: Lottie.asset(
-          'assets/animations/transition.json',
-          controller: _controller,
-          repeat: false,
-          onLoaded: (composition) {
-            _controller.duration = composition.duration ~/ 2;
-            _controller.forward();
-          },
-        ),
+        child: !_lottieReady
+            ? const CircularProgressIndicator()
+            : lottie.Lottie.asset(
+                'assets/animations/transition.json',
+                controller: _controller,
+                repeat: false,
+                onLoaded: (composition) {
+                  _controller.duration = composition.duration ~/ 2;
+                  _controller.forward();
+                },
+              ),
       ),
     );
   }

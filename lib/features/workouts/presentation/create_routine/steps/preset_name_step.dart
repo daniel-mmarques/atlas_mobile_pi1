@@ -22,7 +22,7 @@ class _PresetNameStepState extends State<PresetNameStep> {
   static const double _itemExtent = 64;
   /// Faixa no terço superior da área rolável (referência do vídeo).
   static const double _bandTopFraction = 0.22;
-  static const double _ctaSize = 40;
+  static const double _ctaSize = AppSpacing.minTouch;
   static const double _ctaGap = AppSpacing.md;
 
   late final ScrollController _scrollController;
@@ -231,7 +231,7 @@ class _PresetNameStepState extends State<PresetNameStep> {
                     ),
                   ),
                   Positioned(
-                    top: topPad + (_itemExtent - 40) / 2,
+                    top: topPad + (_itemExtent - _ctaSize) / 2,
                     right: AppSpacing.sheetPaddingH,
                     child: AnimatedOpacity(
                       duration: const Duration(milliseconds: 150),

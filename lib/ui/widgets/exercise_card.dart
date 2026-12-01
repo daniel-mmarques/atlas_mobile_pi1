@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:atlas_mobile_pi1/core/l10n/l10n_ext.dart';
 import 'package:atlas_mobile_pi1/core/theme/app_colors.dart';
 import 'package:atlas_mobile_pi1/core/theme/app_radii.dart';
@@ -423,20 +425,38 @@ class _EditableNumberFieldState extends State<_EditableNumberField> {
   late final TextEditingController controller = TextEditingController(
     text: widget.initialValue.toString(),
   );
+  Timer? _debounce;
 
   @override
   void didUpdateWidget(covariant _EditableNumberField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialValue != widget.initialValue) {
-      controller.text = widget.initialValue.toString();
-      controller.selection = TextSelection.collapsed(
-        offset: controller.text.length,
-      );
+      final parsed = int.tryParse(controller.text);
+      if (parsed != widget.initialValue) {
+        controller.text = widget.initialValue.toString();
+        controller.selection = TextSelection.collapsed(
+          offset: controller.text.length,
+        );
+      }
     }
+  }
+
+  void _commit(String value) {
+    final n = int.tryParse(value);
+    if (n != null) widget.onChanged(n);
+  }
+
+  void _onChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 280), () {
+      if (!mounted) return;
+      _commit(value);
+    });
   }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     controller.dispose();
     super.dispose();
   }
@@ -477,9 +497,15 @@ class _EditableNumberFieldState extends State<_EditableNumberField> {
           fontSize: 15,
           color: AppColors.textPrimary(context),
         ),
-        onChanged: (value) {
-          final n = int.tryParse(value);
-          if (n != null) widget.onChanged(n);
+        onChanged: _onChanged,
+        onEditingComplete: () {
+          _debounce?.cancel();
+          _commit(controller.text);
+          FocusScope.of(context).unfocus();
+        },
+        onSubmitted: (value) {
+          _debounce?.cancel();
+          _commit(value);
         },
       ),
     );

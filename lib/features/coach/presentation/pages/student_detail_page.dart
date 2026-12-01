@@ -91,7 +91,12 @@ class StudentDetailPage extends StatelessWidget {
           final history = finished.take(10).toList();
 
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
+            ),
             children: [
               Text(
                 l10n.coachWorkoutsCount(finished.length),

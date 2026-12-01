@@ -84,6 +84,8 @@ class ProfileHeader extends StatelessWidget {
                         ? Image.network(
                             bannerUrl!,
                             fit: BoxFit.cover,
+                            cacheWidth: 800,
+                            filterQuality: FilterQuality.low,
                             errorBuilder: (context, error, stackTrace) =>
                                 _PresetBanner(preset: preset),
                           )

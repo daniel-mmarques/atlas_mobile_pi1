@@ -1,7 +1,8 @@
 import 'package:atlas_mobile_pi1/core/theme/app_colors.dart';
 import 'package:atlas_mobile_pi1/core/theme/app_radii.dart';
+import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/widgets/exercise_video_player.dart'
+    deferred as video;
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
 
 class ExerciseMediaPreview extends StatelessWidget {
   const ExerciseMediaPreview({
@@ -18,9 +19,11 @@ class ExerciseMediaPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (videoUrl.isNotEmpty) {
-      return _ExerciseVideoPlayer(url: videoUrl);
+      return _DeferredExerciseVideo(url: videoUrl);
     }
     if (imageUrl.isNotEmpty) {
+      final width = MediaQuery.sizeOf(context).width;
+      final dpr = MediaQuery.devicePixelRatioOf(context);
       return ClipRRect(
         borderRadius: AppRadii.button,
         child: AspectRatio(
@@ -28,12 +31,42 @@ class ExerciseMediaPreview extends StatelessWidget {
           child: Image.network(
             imageUrl,
             fit: BoxFit.cover,
+            cacheWidth: (width * dpr).round(),
+            cacheHeight: ((width * 9 / 16) * dpr).round(),
+            filterQuality: FilterQuality.low,
             errorBuilder: (_, _, _) => _Placeholder(loading: loading),
           ),
         ),
       );
     }
     return _Placeholder(loading: loading);
+  }
+}
+
+class _DeferredExerciseVideo extends StatefulWidget {
+  const _DeferredExerciseVideo({required this.url});
+
+  final String url;
+
+  @override
+  State<_DeferredExerciseVideo> createState() => _DeferredExerciseVideoState();
+}
+
+class _DeferredExerciseVideoState extends State<_DeferredExerciseVideo> {
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    video.loadLibrary().then((_) {
+      if (mounted) setState(() => _ready = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_ready) return const _Placeholder(loading: true);
+    return video.ExerciseVideoPlayer(url: widget.url);
   }
 }
 
@@ -54,77 +87,6 @@ class _Placeholder extends StatelessWidget {
       child: loading
           ? const CircularProgressIndicator()
           : const Icon(Icons.fitness_center, size: 40),
-    );
-  }
-}
-
-class _ExerciseVideoPlayer extends StatefulWidget {
-  const _ExerciseVideoPlayer({required this.url});
-
-  final String url;
-
-  @override
-  State<_ExerciseVideoPlayer> createState() => _ExerciseVideoPlayerState();
-}
-
-class _ExerciseVideoPlayerState extends State<_ExerciseVideoPlayer> {
-  late final VideoPlayerController _controller;
-  bool _ready = false;
-  bool _failed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.url))
-      ..setLooping(true)
-      ..initialize().then((_) {
-        if (!mounted) return;
-        setState(() => _ready = true);
-        _controller.play();
-      }).catchError((_) {
-        if (!mounted) return;
-        setState(() => _failed = true);
-      });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_failed) return const _Placeholder(loading: false);
-    if (!_ready) return const _Placeholder(loading: true);
-    return ClipRRect(
-      borderRadius: AppRadii.button,
-      child: AspectRatio(
-        aspectRatio: _controller.value.aspectRatio == 0
-            ? 16 / 9
-            : _controller.value.aspectRatio,
-        child: Stack(
-          alignment: Alignment.bottomRight,
-          children: [
-            VideoPlayer(_controller),
-            IconButton(
-              onPressed: () {
-                setState(() {
-                  if (_controller.value.isPlaying) {
-                    _controller.pause();
-                  } else {
-                    _controller.play();
-                  }
-                });
-              },
-              icon: Icon(
-                _controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
-                color: Colors.white,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -2,34 +2,18 @@ part of 'atlas.dart';
 
 class SearchUsersByNameVariablesBuilder {
   String q;
-  String end;
 
   final FirebaseDataConnect _dataConnect;
-  SearchUsersByNameVariablesBuilder(
-    this._dataConnect, {
-    required this.q,
-    required this.end,
-  });
-  Deserializer<SearchUsersByNameData> dataDeserializer = (dynamic json) =>
-      SearchUsersByNameData.fromJson(jsonDecode(json));
-  Serializer<SearchUsersByNameVariables> varsSerializer =
-      (SearchUsersByNameVariables vars) => jsonEncode(vars.toJson());
-  Future<QueryResult<SearchUsersByNameData, SearchUsersByNameVariables>>
-  execute() {
+  SearchUsersByNameVariablesBuilder(this._dataConnect, {required  this.q,});
+  Deserializer<SearchUsersByNameData> dataDeserializer = (dynamic json)  => SearchUsersByNameData.fromJson(jsonDecode(json));
+  Serializer<SearchUsersByNameVariables> varsSerializer = (SearchUsersByNameVariables vars) => jsonEncode(vars.toJson());
+  Future<QueryResult<SearchUsersByNameData, SearchUsersByNameVariables>> execute() {
     return ref().execute();
   }
 
   QueryRef<SearchUsersByNameData, SearchUsersByNameVariables> ref() {
-    SearchUsersByNameVariables vars = SearchUsersByNameVariables(
-      q: q,
-      end: end,
-    );
-    return _dataConnect.query(
-      "SearchUsersByName",
-      dataDeserializer,
-      varsSerializer,
-      vars,
-    );
+    SearchUsersByNameVariables vars= SearchUsersByNameVariables(q: q,);
+    return _dataConnect.query("SearchUsersByName", dataDeserializer, varsSerializer, vars);
   }
 }
 
@@ -50,85 +34,53 @@ class SearchUsersByNameUsers {
   final String? bannerUrl;
   final String? photoUrl;
   final Timestamp createdAt;
-  SearchUsersByNameUsers.fromJson(dynamic json)
-    : id = nativeFromJson<String>(json['id']),
-      email = nativeFromJson<String>(json['email']),
-      name = json['name'] == null ? null : nativeFromJson<String>(json['name']),
-      username = json['username'] == null
-          ? null
-          : nativeFromJson<String>(json['username']),
-      gender = json['gender'] == null
-          ? null
-          : nativeFromJson<String>(json['gender']),
-      height = json['height'] == null
-          ? null
-          : nativeFromJson<double>(json['height']),
-      weight = json['weight'] == null
-          ? null
-          : nativeFromJson<double>(json['weight']),
-      birthDate = json['birthDate'] == null
-          ? null
-          : Timestamp.fromJson(json['birthDate']),
-      activityLevel = json['activityLevel'] == null
-          ? null
-          : nativeFromJson<String>(json['activityLevel']),
-      role = nativeFromJson<String>(json['role']),
-      profileCompleted = nativeFromJson<bool>(json['profileCompleted']),
-      bannerPreset = json['bannerPreset'] == null
-          ? null
-          : nativeFromJson<String>(json['bannerPreset']),
-      bannerUrl = json['bannerUrl'] == null
-          ? null
-          : nativeFromJson<String>(json['bannerUrl']),
-      photoUrl = json['photoUrl'] == null
-          ? null
-          : nativeFromJson<String>(json['photoUrl']),
-      createdAt = Timestamp.fromJson(json['createdAt']);
+  SearchUsersByNameUsers.fromJson(dynamic json):
+  
+  id = nativeFromJson<String>(json['id']),
+  email = nativeFromJson<String>(json['email']),
+  name = json['name'] == null ? null : nativeFromJson<String>(json['name']),
+  username = json['username'] == null ? null : nativeFromJson<String>(json['username']),
+  gender = json['gender'] == null ? null : nativeFromJson<String>(json['gender']),
+  height = json['height'] == null ? null : nativeFromJson<double>(json['height']),
+  weight = json['weight'] == null ? null : nativeFromJson<double>(json['weight']),
+  birthDate = json['birthDate'] == null ? null : Timestamp.fromJson(json['birthDate']),
+  activityLevel = json['activityLevel'] == null ? null : nativeFromJson<String>(json['activityLevel']),
+  role = nativeFromJson<String>(json['role']),
+  profileCompleted = nativeFromJson<bool>(json['profileCompleted']),
+  bannerPreset = json['bannerPreset'] == null ? null : nativeFromJson<String>(json['bannerPreset']),
+  bannerUrl = json['bannerUrl'] == null ? null : nativeFromJson<String>(json['bannerUrl']),
+  photoUrl = json['photoUrl'] == null ? null : nativeFromJson<String>(json['photoUrl']),
+  createdAt = Timestamp.fromJson(json['createdAt']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
     final SearchUsersByNameUsers otherTyped = other as SearchUsersByNameUsers;
-    return id == otherTyped.id &&
-        email == otherTyped.email &&
-        name == otherTyped.name &&
-        username == otherTyped.username &&
-        gender == otherTyped.gender &&
-        height == otherTyped.height &&
-        weight == otherTyped.weight &&
-        birthDate == otherTyped.birthDate &&
-        activityLevel == otherTyped.activityLevel &&
-        role == otherTyped.role &&
-        profileCompleted == otherTyped.profileCompleted &&
-        bannerPreset == otherTyped.bannerPreset &&
-        bannerUrl == otherTyped.bannerUrl &&
-        photoUrl == otherTyped.photoUrl &&
-        createdAt == otherTyped.createdAt;
+    return id == otherTyped.id && 
+    email == otherTyped.email && 
+    name == otherTyped.name && 
+    username == otherTyped.username && 
+    gender == otherTyped.gender && 
+    height == otherTyped.height && 
+    weight == otherTyped.weight && 
+    birthDate == otherTyped.birthDate && 
+    activityLevel == otherTyped.activityLevel && 
+    role == otherTyped.role && 
+    profileCompleted == otherTyped.profileCompleted && 
+    bannerPreset == otherTyped.bannerPreset && 
+    bannerUrl == otherTyped.bannerUrl && 
+    photoUrl == otherTyped.photoUrl && 
+    createdAt == otherTyped.createdAt;
+    
   }
-
   @override
-  int get hashCode => Object.hashAll([
-    id.hashCode,
-    email.hashCode,
-    name.hashCode,
-    username.hashCode,
-    gender.hashCode,
-    height.hashCode,
-    weight.hashCode,
-    birthDate.hashCode,
-    activityLevel.hashCode,
-    role.hashCode,
-    profileCompleted.hashCode,
-    bannerPreset.hashCode,
-    bannerUrl.hashCode,
-    photoUrl.hashCode,
-    createdAt.hashCode,
-  ]);
+  int get hashCode => Object.hashAll([id.hashCode, email.hashCode, name.hashCode, username.hashCode, gender.hashCode, height.hashCode, weight.hashCode, birthDate.hashCode, activityLevel.hashCode, role.hashCode, profileCompleted.hashCode, bannerPreset.hashCode, bannerUrl.hashCode, photoUrl.hashCode, createdAt.hashCode]);
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -170,7 +122,7 @@ class SearchUsersByNameUsers {
     return json;
   }
 
-  const SearchUsersByNameUsers({
+  SearchUsersByNameUsers({
     required this.id,
     required this.email,
     this.name,
@@ -192,25 +144,27 @@ class SearchUsersByNameUsers {
 @immutable
 class SearchUsersByNameData {
   final List<SearchUsersByNameUsers> users;
-  SearchUsersByNameData.fromJson(dynamic json)
-    : users = (json['users'] as List<dynamic>)
-          .map((e) => SearchUsersByNameUsers.fromJson(e))
-          .toList();
+  SearchUsersByNameData.fromJson(dynamic json):
+  
+  users = (json['users'] as List<dynamic>)
+        .map((e) => SearchUsersByNameUsers.fromJson(e))
+        .toList();
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
     final SearchUsersByNameData otherTyped = other as SearchUsersByNameData;
     return users == otherTyped.users;
+    
   }
-
   @override
   int get hashCode => users.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -218,42 +172,43 @@ class SearchUsersByNameData {
     return json;
   }
 
-  const SearchUsersByNameData({required this.users});
+  SearchUsersByNameData({
+    required this.users,
+  });
 }
 
 @immutable
 class SearchUsersByNameVariables {
   final String q;
-  final String end;
-  @Deprecated(
-    'fromJson is deprecated for Variable classes as they are no longer required for deserialization.',
-  )
-  SearchUsersByNameVariables.fromJson(Map<String, dynamic> json)
-    : q = nativeFromJson<String>(json['q']),
-      end = nativeFromJson<String>(json['end']);
+  @Deprecated('fromJson is deprecated for Variable classes as they are no longer required for deserialization.')
+  SearchUsersByNameVariables.fromJson(Map<String, dynamic> json):
+  
+  q = nativeFromJson<String>(json['q']);
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) {
+    if(identical(this, other)) {
       return true;
     }
-    if (other.runtimeType != runtimeType) {
+    if(other.runtimeType != runtimeType) {
       return false;
     }
 
-    final SearchUsersByNameVariables otherTyped =
-        other as SearchUsersByNameVariables;
-    return q == otherTyped.q && end == otherTyped.end;
+    final SearchUsersByNameVariables otherTyped = other as SearchUsersByNameVariables;
+    return q == otherTyped.q;
+    
   }
-
   @override
-  int get hashCode => Object.hashAll([q.hashCode, end.hashCode]);
+  int get hashCode => q.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
     json['q'] = nativeToJson<String>(q);
-    json['end'] = nativeToJson<String>(end);
     return json;
   }
 
-  const SearchUsersByNameVariables({required this.q, required this.end});
+  SearchUsersByNameVariables({
+    required this.q,
+  });
 }
+

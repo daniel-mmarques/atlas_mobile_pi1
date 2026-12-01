@@ -234,20 +234,73 @@ mutation DeleteTemplate($id: UUID!) @auth(level: USER) {
 mutation CreatePost(
   $userId: String!
   $caption: String!
+  $workoutName: String!
+  $imageUrls: [String!]!
   $volume: Int!
+  $durationSeconds: Int!
   $isPublic: Boolean!
 ) @auth(level: USER) {
   post_insert(
     data: {
       user: { id: $userId }
       caption: $caption
+      workoutName: $workoutName
+      imageUrls: $imageUrls
       volume: $volume
+      durationSeconds: $durationSeconds
       isPublic: $isPublic
       likes: 0
       comments: 0
       imageUrl: ""
     }
   )
+}
+
+mutation InsertPostLike($postId: UUID!, $userId: String!) @auth(level: USER) {
+  postLike_upsert(
+    data: {
+      post: { id: $postId }
+      user: { id: $userId }
+    }
+  )
+}
+
+mutation DeletePostLike($postId: UUID!, $userId: String!) @auth(level: USER) {
+  postLike_delete(key: { postId: $postId, userId: $userId })
+}
+
+mutation SetPostLikeCount($id: UUID!, $likes: Int!) @auth(level: USER) {
+  post_update(id: $id, data: { likes: $likes })
+}
+
+mutation AddPostComment($postId: UUID!, $userId: String!, $text: String!)
+@auth(level: USER) {
+  postComment_insert(
+    data: {
+      post: { id: $postId }
+      user: { id: $userId }
+      text: $text
+    }
+  )
+}
+
+mutation SetPostCommentCount($id: UUID!, $comments: Int!) @auth(level: USER) {
+  post_update(id: $id, data: { comments: $comments })
+}
+
+mutation FollowUser($followerId: String!, $followingId: String!)
+@auth(level: USER) {
+  follow_upsert(
+    data: {
+      follower: { id: $followerId }
+      following: { id: $followingId }
+    }
+  )
+}
+
+mutation UnfollowUser($followerId: String!, $followingId: String!)
+@auth(level: USER) {
+  follow_delete(key: { followerId: $followerId, followingId: $followingId })
 }
 
 # ---------- Conversations ----------

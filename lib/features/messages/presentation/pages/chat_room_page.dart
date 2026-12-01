@@ -64,13 +64,11 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     setState(() => _sending = true);
     try {
       await context.read<ConversationsRepository>().sendMessage(
-            conversationId: widget.conversationId,
-            senderId: uid,
-            senderName: auth.appUser?.displayLabel ??
-                auth.appUser?.email ??
-                'User',
-            text: text,
-          );
+        conversationId: widget.conversationId,
+        senderId: uid,
+        senderName: auth.appUser?.displayLabel ?? auth.appUser?.email ?? 'User',
+        text: text,
+      );
       _controller.clear();
       if (_scrollController.hasClients) {
         await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -78,6 +76,12 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
           _scrollController.position.maxScrollExtent,
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.messagesActionFailed)),
         );
       }
     } finally {
@@ -105,43 +109,51 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
 
     showAtlasSheet<void>(
       context: context,
-      isScrollControlled: false,
+      isScrollControlled: true,
       builder: (ctx) {
         return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sheetPaddingB),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AtlasSheetChrome(
-                  title: l10n.messagesInviteTitle(conv.title),
-                  onNav: () => Navigator.pop(ctx),
-                  isDismiss: true,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final qrSide =
+                  (constraints.maxWidth * 0.65).clamp(160.0, 200.0);
+              return SingleChildScrollView(
+                padding: const EdgeInsets.only(
+                  bottom: AppSpacing.sheetPaddingB,
                 ),
-                const SizedBox(height: AppSpacing.sectionGap),
-                QrImageView(
-                  data: payload,
-                  size: 200,
-                  backgroundColor: Colors.white,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AtlasSheetChrome(
+                      title: l10n.messagesInviteTitle(conv.title),
+                      onNav: () => Navigator.pop(ctx),
+                      isDismiss: true,
+                    ),
+                    const SizedBox(height: AppSpacing.sectionGap),
+                    QrImageView(
+                      data: payload,
+                      size: qrSide,
+                      backgroundColor: Colors.white,
+                    ),
+                    const SizedBox(height: AppSpacing.sectionGap),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sheetPaddingH,
+                      ),
+                      child: AppActionButton.sheet(
+                        label: l10n.copyLink,
+                        onTap: () {
+                          Clipboard.setData(ClipboardData(text: payload));
+                          Navigator.pop(ctx);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.linkCopied)),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: AppSpacing.sectionGap),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sheetPaddingH,
-                  ),
-                  child: AppActionButton.sheet(
-                    label: l10n.copyLink,
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: payload));
-                      Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l10n.linkCopied)),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
+              );
+            },
           ),
         );
       },
@@ -155,7 +167,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     final l10n = context.l10n;
     final isGeneral =
         widget.conversationId == ConversationsRepositoryImpl.generalId ||
-            _conversation?.type == ConversationType.general;
+        _conversation?.type == ConversationType.general;
     final title = isGeneral
         ? l10n.messagesGeneral
         : (_conversation?.displayTitle(uid) ?? l10n.chatTitle);
@@ -191,9 +203,9 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
             ),
           Expanded(
             child: StreamBuilder<List<ChatMessage>>(
-              stream: context
-                  .read<ConversationsRepository>()
-                  .watchMessages(widget.conversationId),
+              stream: context.read<ConversationsRepository>().watchMessages(
+                widget.conversationId,
+              ),
               builder: (context, snapshot) {
                 final messages = snapshot.data ?? [];
                 if (messages.isEmpty) {
@@ -211,13 +223,16 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                   itemCount: messages.length,
                   itemBuilder: (context, index) {
                     final msg = messages[index];
-                    final showAvatar = isGeneral ||
+                    final showAvatar =
+                        isGeneral ||
                         index == 0 ||
                         messages[index - 1].senderId != msg.senderId;
                     return _MessageBubble(
                       message: msg,
+                      isMine: msg.senderId == uid,
                       showAvatar: showAvatar,
-                      showHandle: isGeneral ||
+                      showHandle:
+                          isGeneral ||
                           _conversation?.type == ConversationType.community ||
                           _conversation?.type == ConversationType.coach,
                       relativeTime: _relativeTime(context, msg.createdAt),
@@ -281,12 +296,14 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
 class _MessageBubble extends StatelessWidget {
   const _MessageBubble({
     required this.message,
+    required this.isMine,
     required this.showAvatar,
     required this.showHandle,
     required this.relativeTime,
   });
 
   final ChatMessage message;
+  final bool isMine;
   final bool showAvatar;
   final bool showHandle;
   final String relativeTime;
@@ -296,63 +313,97 @@ class _MessageBubble extends StatelessWidget {
     final raw = message.senderName.trim();
     final handle = raw.isEmpty
         ? '@user'
-        : (raw.startsWith('@') ? raw : '@${raw.replaceAll(' ', '').toLowerCase()}');
+        : (raw.startsWith('@')
+              ? raw
+              : '@${raw.replaceAll(' ', '').toLowerCase()}');
     final initial = handle.replaceFirst('@', '');
-    final initialChar =
-        initial.isNotEmpty ? initial[0].toUpperCase() : '?';
+    final initialChar = initial.isNotEmpty ? initial[0].toUpperCase() : '?';
+    final bubbleColor = isMine
+        ? AppColors.accentOf(context)
+        : AppColors.component(context);
+    final textColor = isMine ? AppColors.onAccentOf(context) : null;
+    final metaColor = isMine
+        ? AppColors.onAccentOf(context).withValues(alpha: 0.75)
+        : AppColors.textSecondary(context);
+    final showName = showHandle && !isMine;
+    final showMeta = showHandle;
+    const avatarSpace = 42.0;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (showAvatar)
-            CircleAvatar(
-              radius: 16,
-              backgroundColor: AppColors.accentOf(context),
-              child: Text(
-                initialChar,
-                style: TextStyle(
-                  color: AppColors.onAccentOf(context),
-                  fontSize: 12,
-                ),
-              ),
-            )
-          else
-            const SizedBox(width: 32),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-              decoration: BoxDecoration(
-                color: AppColors.component(context),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: AppColors.border(context).withValues(alpha: 0.5),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    message.text,
-                    style: const TextStyle(fontSize: 15, height: 1.35),
-                  ),
-                  if (showHandle) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      '$handle · $relativeTime',
-                      style: TextStyle(
-                        color: AppColors.textSecondary(context),
-                        fontSize: 12,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final maxBubble =
+              (constraints.maxWidth * 0.75 - (isMine ? 0 : avatarSpace)).clamp(
+                0.0,
+                constraints.maxWidth,
+              );
+          return Align(
+            alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (!isMine) ...[
+                  if (showAvatar)
+                    CircleAvatar(
+                      radius: 16,
+                      backgroundColor: AppColors.accentOf(context),
+                      child: Text(
+                        initialChar,
+                        style: TextStyle(
+                          color: AppColors.onAccentOf(context),
+                          fontSize: 12,
+                        ),
                       ),
-                    ),
-                  ],
+                    )
+                  else
+                    const SizedBox(width: 32),
+                  const SizedBox(width: 10),
                 ],
-              ),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: maxBubble),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                    decoration: BoxDecoration(
+                      color: bubbleColor,
+                      borderRadius: BorderRadius.circular(22),
+                      border: isMine
+                          ? null
+                          : Border.all(
+                              color: AppColors.border(
+                                context,
+                              ).withValues(alpha: 0.5),
+                            ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: isMine
+                          ? CrossAxisAlignment.end
+                          : CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          message.text,
+                          style: TextStyle(
+                            fontSize: 15,
+                            height: 1.35,
+                            color: textColor,
+                          ),
+                        ),
+                        if (showMeta) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            showName ? '$handle · $relativeTime' : relativeTime,
+                            style: TextStyle(color: metaColor, fontSize: 12),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

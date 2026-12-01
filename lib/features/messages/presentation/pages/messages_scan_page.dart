@@ -8,7 +8,7 @@ import 'package:atlas_mobile_pi1/features/messages/data/conversations_repository
 import 'package:atlas_mobile_pi1/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:mobile_scanner/mobile_scanner.dart' deferred as scanner;
 import 'package:provider/provider.dart';
 
 /// Scanner unificado: coach invite, user DM, community join.
@@ -21,7 +21,16 @@ class MessagesScanPage extends StatefulWidget {
 
 class _MessagesScanPageState extends State<MessagesScanPage> {
   bool _handling = false;
+  bool _scannerReady = false;
   String? _message;
+
+  @override
+  void initState() {
+    super.initState();
+    scanner.loadLibrary().then((_) {
+      if (mounted) setState(() => _scannerReady = true);
+    });
+  }
 
   Future<void> _handleCode(String raw) async {
     if (_handling) return;
@@ -154,26 +163,36 @@ class _MessagesScanPageState extends State<MessagesScanPage> {
       body: Column(
         children: [
           Expanded(
-            child: MobileScanner(
-              onDetect: (capture) {
-                final value = capture.barcodes.firstOrNull?.rawValue;
-                if (value != null) _handleCode(value);
-              },
+            child: !_scannerReady
+                ? const Center(child: CircularProgressIndicator())
+                : scanner.MobileScanner(
+                    onDetect: (capture) {
+                      final value = capture.barcodes.firstOrNull?.rawValue;
+                      if (value != null) _handleCode(value);
+                    },
+                  ),
+          ),
+          SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_message != null)
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Text(
+                      _message!,
+                      style: const TextStyle(color: AppColors.error),
+                    ),
+                  ),
+                if (_handling)
+                  const Padding(
+                    padding: EdgeInsets.all(AppSpacing.lg),
+                    child: CircularProgressIndicator(),
+                  ),
+              ],
             ),
           ),
-          if (_message != null)
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Text(
-                _message!,
-                style: const TextStyle(color: AppColors.error),
-              ),
-            ),
-          if (_handling)
-            const Padding(
-              padding: EdgeInsets.all(AppSpacing.lg),
-              child: CircularProgressIndicator(),
-            ),
         ],
       ),
     );

@@ -19,6 +19,9 @@ abstract class AppSpacing {
   /// Clearance acima da nav flutuante (sem safe area; some MediaQuery.padding).
   static const double shellBottomInset = navHeight + xs;
 
+  /// Clearance acima de [FloatingActionButton.extended] (altura ~48 + margem 16×2).
+  static const double fabBottomInset = 88;
+
   /// Alvos de toque / botões (Apple HIG ≥ 44).
   static const double minTouch = 44;
   static const double buttonHeight = 48;

@@ -3,12 +3,17 @@ import 'package:atlas_mobile_pi1/core/navigation/app_routes.dart';
 import 'package:atlas_mobile_pi1/core/theme/app_colors.dart';
 import 'package:atlas_mobile_pi1/core/theme/app_radii.dart';
 import 'package:atlas_mobile_pi1/core/theme/app_spacing.dart';
-import 'package:atlas_mobile_pi1/features/workouts/data/templates_repository.dart';
+import 'dart:async';
+
 import 'package:atlas_mobile_pi1/features/workouts/domain/entities/workout.dart';
+import 'package:atlas_mobile_pi1/features/workouts/domain/entities/workout_template.dart';
 import 'package:atlas_mobile_pi1/features/workouts/domain/template_schedule.dart';
 import 'package:atlas_mobile_pi1/services/auth_service.dart';
+import 'package:atlas_mobile_pi1/services/calendar_bundle.dart';
+import 'package:atlas_mobile_pi1/services/templates_service.dart';
 import 'package:atlas_mobile_pi1/services/workout_service.dart';
 import 'package:atlas_mobile_pi1/ui/components/app_card.dart';
+import 'package:atlas_mobile_pi1/ui/navigation/shell_tab_scope.dart';
 import 'package:atlas_mobile_pi1/ui/widgets/shell_page_header.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -26,12 +31,16 @@ class _CalendarHistoryPageState extends State<CalendarHistoryPage> {
   static const _weekHeight = 52.0;
   static const _monthsBack = 24;
   static const _monthsForward = 24;
+  static const _tabIndex = 1;
 
   late final List<_CalendarWeek> _weeks;
   late final ScrollController _scrollController;
   late DateTime _selectedDay;
   late DateTime _titleMonth;
   late int _initialWeekIndex;
+  Timer? _titleThrottle;
+  String? _bundleForUid;
+  Stream<CalendarBundle>? _bundleStream;
 
   @override
   void initState() {
@@ -64,9 +73,25 @@ class _CalendarHistoryPageState extends State<CalendarHistoryPage> {
 
   @override
   void dispose() {
+    _titleThrottle?.cancel();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _ensureBundle(String userId) {
+    if (_bundleForUid == userId && _bundleStream != null) return;
+    _bundleForUid = userId;
+    _bundleStream = watchCalendarBundle(
+      userId: userId,
+      workoutService: context.read<WorkoutService>(),
+      templatesService: context.read<TemplatesService>(),
+    );
+  }
+
+  void _clearBundle() {
+    _bundleForUid = null;
+    _bundleStream = null;
   }
 
   List<_CalendarWeek> _buildWeeks(DateTime now) {
@@ -85,7 +110,13 @@ class _CalendarHistoryPageState extends State<CalendarHistoryPage> {
     return weeks;
   }
 
-  void _onScroll() => _updateTitleMonthFromViewport();
+  void _onScroll() {
+    _titleThrottle?.cancel();
+    _titleThrottle = Timer(const Duration(milliseconds: 48), () {
+      if (!mounted) return;
+      _updateTitleMonthFromViewport();
+    });
+  }
 
   /// Mês em evidência = o que tem mais dias visíveis na viewport (peso pela
   /// fração da semana que está na tela).
@@ -226,12 +257,18 @@ class _CalendarHistoryPageState extends State<CalendarHistoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final userId = context.watch<AuthService>().user?.uid;
-    final workoutService = context.read<WorkoutService>();
+    final userId = context.select<AuthService, String?>((a) => a.user?.uid);
     final selectedBg = AppColors.textPrimary(context);
     final selectedFg = AppColors.surface(context);
     final bottomLimit =
         AppSpacing.shellBottomInset + MediaQuery.paddingOf(context).bottom;
+    final tabActive = ShellTabScope.isActive(context, _tabIndex);
+
+    if (userId == null || !tabActive) {
+      _clearBundle();
+    } else {
+      _ensureBundle(userId);
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -243,18 +280,17 @@ class _CalendarHistoryPageState extends State<CalendarHistoryPage> {
             Expanded(
               child: userId == null
                   ? Center(child: Text(context.l10n.calendarLoginRequired))
-                  : Padding(
-                      padding: EdgeInsets.only(bottom: bottomLimit),
-                      child: StreamBuilder<List<Workout>>(
-                        stream: workoutService.watchUserWorkoutsMetrics(userId),
-                        builder: (context, workoutSnap) {
-                          final workouts = workoutSnap.data ?? [];
-                          return StreamBuilder<List<WorkoutTemplate>>(
-                            stream: context
-                                .read<TemplatesRepository>()
-                                .watchUserTemplates(userId),
-                            builder: (context, templateSnap) {
-                              final templates = templateSnap.data ?? [];
+                  : !tabActive
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: EdgeInsets.only(bottom: bottomLimit),
+                          child: StreamBuilder<CalendarBundle>(
+                            stream: _bundleStream,
+                            builder: (context, snap) {
+                              final workouts =
+                                  snap.data?.workouts ?? const <Workout>[];
+                              final templates = snap.data?.templates ??
+                                  const <WorkoutTemplate>[];
                               final doneDays = _doneDays(workouts);
                               final excludeKeys =
                                   _doneTemplateDayKeys(workouts);
@@ -326,10 +362,8 @@ class _CalendarHistoryPageState extends State<CalendarHistoryPage> {
                                 ],
                               );
                             },
-                          );
-                        },
-                      ),
-                    ),
+                          ),
+                        ),
             ),
           ],
         ),
@@ -466,6 +500,8 @@ class _WeekRow extends StatelessWidget {
                             child: Text(
                               label,
                               textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: isMonthStart ? 14 : 18,
                                 fontWeight: FontWeight.w600,

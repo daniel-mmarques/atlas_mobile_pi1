@@ -58,6 +58,17 @@
   "authOrContinueWith": "Ou continue com",
   "authGoogle": "Google",
   "authApple": "Apple",
+  "authCreateAccount": "Criar conta",
+  "authLoginEmailTitle": "Seu email",
+  "authLoginEmailSubtitle": "Use o email da sua conta para entrar.",
+  "authLoginPasswordTitle": "Sua senha",
+  "authLoginPasswordSubtitle": "Se esqueceu, use o botão abaixo para redefinir.",
+  "authRegisterEmailTitle": "Seu email",
+  "authRegisterEmailSubtitle": "Ele será o seu acesso ao Atlas.",
+  "authRegisterPasswordTitle": "Crie uma senha",
+  "authRegisterPasswordSubtitle": "Use pelo menos 6 caracteres.",
+  "authRegisterConfirmTitle": "Confirme a senha",
+  "authRegisterConfirmSubtitle": "Digite a mesma senha mais uma vez.",
   "authGetStarted": "Começar",
   "authWelcomeSlide": "Bem-vindo à revolução na forma de treinar",
   "onboardingTitle1": "Treine com método",
@@ -82,6 +93,20 @@
   "signUpNext": "Próximo",
   "signUpFinish": "Finalizar",
   "signUpBack": "Voltar",
+  "signUpNameTitle": "Como você se chama?",
+  "signUpNameSubtitle": "É assim que as pessoas vão te ver no Atlas.",
+  "signUpUsernameTitle": "Escolha seu @",
+  "signUpUsernameSubtitle": "Um nome único para o seu perfil.",
+  "signUpBirthTitle": "Quando você nasceu?",
+  "signUpBirthSubtitle": "Usamos a idade para adequar os treinos.",
+  "signUpGenderTitle": "Qual é o seu sexo?",
+  "signUpGenderSubtitle": "Isso ajuda a estimar suas métricas.",
+  "signUpHeightTitle": "Qual é a sua altura?",
+  "signUpHeightSubtitle": "Em metros, por exemplo 1,75.",
+  "signUpWeightTitle": "Qual é o seu peso?",
+  "signUpWeightSubtitle": "Em quilos, por exemplo 70.",
+  "signUpActivityTitle": "Como é a sua rotina?",
+  "signUpActivitySubtitle": "Escolha a opção que melhor descreve o seu dia.",
   "genderMale": "Masculino",
   "genderFemale": "Feminino",
   "genderOther": "Outro",
@@ -205,9 +230,72 @@
   "homeWorkouts": "Treinos",
   "feedTitle": "Feed",
   "feedDiscover": "Descobrir",
-  "feedFriends": "Amigos",
+  "feedFriends": "Seguindo",
   "feedLoginRequired": "Faça login para ver seus posts.",
   "feedCommentsSoon": "Comentários em breve",
+  "feedShareTitle": "Postar treino",
+  "feedKeepPrivate": "Manter privado",
+  "feedPublish": "Postar",
+  "feedCaptionHint": "Como foi o treino?",
+  "feedAddPhotos": "Adicionar foto",
+  "feedPhotoGallery": "Galeria",
+  "feedTakePhoto": "Tirar foto",
+  "feedPostFailed": "Não foi possível publicar. Tente novamente.",
+  "feedPostUploadFailed": "Falha ao enviar as fotos. Verifique a conexão e tente de novo.",
+  "feedPostPhotoTooLarge": "Uma das fotos é grande demais. Escolha outra ou tire de novo.",
+  "feedShareDate": "Data",
+  "feedShareVisibility": "Visibilidade",
+  "feedVisibilityEveryone": "Todos",
+  "feedVisibilityOnlyMe": "Só eu",
+  "feedDiscardWorkout": "Descartar treino",
+  "feedDiscardDialogTitle": "Tem certeza?",
+  "feedDiscardDialogMessage": "O que deseja fazer com este treino?",
+  "feedPostPrivate": "Postar privado",
+  "feedDiscardConfirm": "Descartar",
+  "feedDiscardCancel": "Cancelar",
+  "feedWorkoutNameHint": "Nome do treino",
+  "feedStatSets": "Séries",
+  "feedFollowingEmpty": "Siga alguém para ver os treinos aqui.",
+  "feedCommentsTitle": "Comentários",
+  "feedCommentHint": "Comentário",
+  "feedCommentsEmpty": "Nenhum comentário ainda",
+  "feedFollow": "Seguir",
+  "feedFollowingAction": "Seguindo",
+  "feedSearchPeople": "Buscar pessoas",
+  "feedSearchHint": "Nome ou usuário",
+  "feedTimeAgoNow": "agora",
+  "feedTimeAgoMinutes": "há {count} min",
+  "@feedTimeAgoMinutes": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "feedTimeAgoHours": "há {count} h",
+  "@feedTimeAgoHours": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "feedTimeAgoDays": "há {count} d",
+  "@feedTimeAgoDays": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "feedStatTime": "Tempo",
+  "feedStatVolume": "Volume",
+  "feedLikedBy": "Curtido por {name}",
+  "@feedLikedBy": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "feedLikedByOthers": "Curtido por {name} e outras pessoas",
+  "@feedLikedByOthers": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
   "messagesTitle": "Mensagens",  "messagesGeneral": "Geral",
   "messagesCommunity": "Comunidade",
   "messagesNewCommunity": "Nova comunidade",
@@ -227,6 +315,7 @@
   },
   "messagesScan": "Escanear",
   "messagesCoachLinkCreated": "Vínculo coach criado",
+  "messagesActionFailed": "Não foi possível concluir. Tente novamente.",
   "chatTitle": "Chat",
   "workoutsTitle": "Rotinas",
   "workoutsStartEmpty": "Treino vazio",
@@ -363,6 +452,7 @@
   "routineNameTitle": "Nome",
   "routineNameSubtitle": "Personalize o nome se quiser.",
   "routineNameRequired": "Digite um nome para a rotina",
+  "routineExerciseNote": "Nota",
   "routineExerciseNoteHint": "Escreva qualquer coisa...",
   "routineExerciseSetsHint": "Preencha peso e reps de cada série",
   "settingsIntensityTitle": "Intensidade das séries",

@@ -9,6 +9,7 @@ import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/c
 import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/steps/routine_builder_step.dart';
 import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/widgets/exercise_media_preview.dart';
 import 'package:atlas_mobile_pi1/features/workouts/presentation/create_routine/widgets/routine_set_list.dart';
+import 'package:atlas_mobile_pi1/ui/components/app_action_button.dart';
 import 'package:atlas_mobile_pi1/ui/components/atlas_sheet_chrome.dart';
 import 'package:atlas_mobile_pi1/ui/components/platinum_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -65,7 +66,7 @@ class _RoutineExercisePageState extends State<RoutineExercisePage> {
     if (widget.exerciseIndex < 0 ||
         widget.exerciseIndex >= controller.exercises.length) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        controller.closeExercise();
+        if (context.mounted) Navigator.of(context).maybePop();
       });
       return const SizedBox.shrink();
     }
@@ -96,7 +97,7 @@ class _RoutineExercisePageState extends State<RoutineExercisePage> {
           child: Row(
             children: [
               AtlasSheetNavIcon(
-                onPressed: controller.closeExercise,
+                onPressed: () => Navigator.of(context).maybePop(),
                 isDismiss: false,
               ),
               const Spacer(),
@@ -231,6 +232,33 @@ class _RoutineExercisePageState extends State<RoutineExercisePage> {
                 loading: _loadingCatalog,
               ),
               const SizedBox(height: AppSpacing.md),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  AppActionButton(
+                    label: l10n.routineRestTimerLabel(
+                      RoutineBuilderStep.formatRest(exercise.rest),
+                    ),
+                    icon: Icons.timer_outlined,
+                    bold: true,
+                    shrinkWrap: true,
+                    size: AppActionButtonSize.sm,
+                    borderRadius: AppRadii.pill,
+                    onTap: () => _pickExerciseRest(context, controller),
+                  ),
+                  AppActionButton(
+                    label: l10n.routineExerciseNote,
+                    icon: Icons.note_add_outlined,
+                    bold: true,
+                    shrinkWrap: true,
+                    size: AppActionButtonSize.sm,
+                    borderRadius: AppRadii.pill,
+                    onTap: () => _editExerciseNote(context, controller),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
               RoutineSetList(
                 sets: exercise.sets,
                 detailStyle: true,
@@ -262,69 +290,63 @@ class _RoutineExercisePageState extends State<RoutineExercisePage> {
                   newIndex,
                 ),
               ),
-              const Divider(height: 36),
-              _ExerciseDetailNotesField(
-                key: ValueKey('exercise_note_${exercise.id}'),
-                initialValue: exercise.note,
-                onChanged: (value) => controller.updateExerciseNote(
-                  widget.exerciseIndex,
-                  value,
-                ),
-              ),
             ],
           ),
         ),
       ],
     );
   }
-}
 
-class _ExerciseDetailNotesField extends StatefulWidget {
-  const _ExerciseDetailNotesField({
-    super.key,
-    required this.initialValue,
-    required this.onChanged,
-  });
-
-  final String initialValue;
-  final ValueChanged<String> onChanged;
-
-  @override
-  State<_ExerciseDetailNotesField> createState() =>
-      _ExerciseDetailNotesFieldState();
-}
-
-class _ExerciseDetailNotesFieldState extends State<_ExerciseDetailNotesField> {
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.initialValue);
+  Future<void> _pickExerciseRest(
+    BuildContext context,
+    CreateRoutineController controller,
+  ) async {
+    final exercise = controller.exercises[widget.exerciseIndex];
+    final selected = await RoutineBuilderStep.pickRestDuration(
+      context,
+      title: context.l10n.routineDefaultRestTitle,
+      current: exercise.rest,
+    );
+    if (selected == null || !context.mounted) return;
+    controller.updateRest(widget.exerciseIndex, selected);
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: _controller,
-      minLines: 2,
-      maxLines: 4,
-      onChanged: widget.onChanged,
-      decoration: InputDecoration(
-        hintText: context.l10n.routineExerciseNoteHint,
-        filled: true,
-        fillColor: AppColors.component(context),
-        border: const OutlineInputBorder(
-          borderRadius: AppRadii.button,
-          borderSide: BorderSide.none,
+  Future<void> _editExerciseNote(
+    BuildContext context,
+    CreateRoutineController controller,
+  ) async {
+    final l10n = context.l10n;
+    final exercise = controller.exercises[widget.exerciseIndex];
+    final textController = TextEditingController(text: exercise.note);
+    final next = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.routineExerciseNote),
+        content: TextField(
+          controller: textController,
+          autofocus: true,
+          minLines: 2,
+          maxLines: 4,
+          decoration: InputDecoration(
+            hintText: l10n.routineExerciseNoteHint,
+          ),
+          onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(textController.text),
+            child: Text(l10n.save),
+          ),
+        ],
       ),
     );
+    textController.dispose();
+    if (next == null || !context.mounted) return;
+    controller.updateExerciseNote(widget.exerciseIndex, next);
   }
 }

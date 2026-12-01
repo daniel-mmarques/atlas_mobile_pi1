@@ -14,6 +14,7 @@ import 'package:atlas_mobile_pi1/features/workouts/data/workouts_repository.dart
 import 'package:atlas_mobile_pi1/firebase_options.dart';
 import 'package:atlas_mobile_pi1/services/auth_service.dart';
 import 'package:atlas_mobile_pi1/services/preferences_service.dart';
+import 'package:atlas_mobile_pi1/services/templates_service.dart';
 import 'package:atlas_mobile_pi1/services/workout_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -32,6 +33,7 @@ Future<void> main() async {
   final conversationsRepository = ConversationsRepositoryImpl();
   final coachRepository = CoachRepositoryImpl();
   final workoutService = WorkoutService(workoutsRepository);
+  final templatesService = TemplatesService(templatesRepository);
   final preferencesService = PreferencesService(PreferencesRepository.instance);
   final exercisesCatalogRepository = ExercisesCatalogRepository(
     api: ExerciseDbApiClient(),
@@ -52,6 +54,7 @@ Future<void> main() async {
         Provider<UserRepository>.value(value: usersRepository),
         Provider<WorkoutsRepository>.value(value: workoutsRepository),
         Provider<TemplatesRepository>.value(value: templatesRepository),
+        Provider<TemplatesService>.value(value: templatesService),
         Provider<PostsRepository>.value(value: postsRepository),
         Provider<ConversationsRepository>.value(value: conversationsRepository),
         Provider<CoachRepository>.value(value: coachRepository),
